@@ -1,0 +1,6 @@
+{
+  "name": "ReservaFlow",
+  "description": "Software SaaS de gestión, control y reservas para barberías, salones de belleza, estéticas y servicios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
