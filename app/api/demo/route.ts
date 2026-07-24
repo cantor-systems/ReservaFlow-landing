@@ -117,28 +117,49 @@ export async function POST(req: Request) {
     if (hasValidResendKey) {
       const resend = new Resend(resendApiKey);
 
-      const sendResult = await resend.emails.send({
-        from: resendFromEmail,
-        to: contactToEmail,
-        subject: `Nueva Solicitud de Demostración: ${escapeHtml(cleanNombreNegocio)}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; color: #172452; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dee5f4; border-radius: 12px;">
-            <h2 style="color: #061250; border-bottom: 2px solid #1660ff; padding-bottom: 8px;">Nueva Solicitud de Demostración ReservaFlow</h2>
-            <p><strong>Nombre:</strong> ${escapeHtml(cleanNombre)}</p>
-            <p><strong>Nombre del Negocio:</strong> ${escapeHtml(cleanNombreNegocio)}</p>
-            <p><strong>Tipo de Negocio:</strong> ${escapeHtml(cleanTipoNegocio)}</p>
-            <p><strong>Número de Colaboradores:</strong> ${escapeHtml(cleanNumeroColaboradores)}</p>
-            <p><strong>WhatsApp / Teléfono:</strong> ${escapeHtml(cleanTelefono)}</p>
-            <p><strong>Correo Electrónico:</strong> ${escapeHtml(cleanCorreo)}</p>
-            <p><strong>Mensaje Opcional:</strong> ${cleanMensaje ? escapeHtml(cleanMensaje) : '<em>Sin mensaje</em>'}</p>
-            <hr style="border: none; border-top: 1px solid #dee5f4; margin-top: 20px;" />
-            <p style="font-size: 12px; color: #657291;">Enviado de forma segura desde el formulario comercial de ReservaFlow</p>
-          </div>
-        `,
-      });
+      const sendResult = await resend.batch.send([
+        {
+          from: resendFromEmail,
+          to: [contactToEmail],
+          replyTo: cleanCorreo,
+          subject: `Nueva solicitud de demostración: ${escapeHtml(cleanNombreNegocio)}`,
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #172452; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dee5f4; border-radius: 12px;">
+              <h2 style="color: #061250; border-bottom: 2px solid #1660ff; padding-bottom: 8px;">Nueva Solicitud de Demostración ReservaFlow</h2>
+              <p><strong>Nombre:</strong> ${escapeHtml(cleanNombre)}</p>
+              <p><strong>Nombre del Negocio:</strong> ${escapeHtml(cleanNombreNegocio)}</p>
+              <p><strong>Tipo de Negocio:</strong> ${escapeHtml(cleanTipoNegocio)}</p>
+              <p><strong>Número de Colaboradores:</strong> ${escapeHtml(cleanNumeroColaboradores)}</p>
+              <p><strong>WhatsApp / Teléfono:</strong> ${escapeHtml(cleanTelefono)}</p>
+              <p><strong>Correo Electrónico:</strong> ${escapeHtml(cleanCorreo)}</p>
+              <p><strong>Mensaje Opcional:</strong> ${cleanMensaje ? escapeHtml(cleanMensaje) : '<em>Sin mensaje</em>'}</p>
+              <hr style="border: none; border-top: 1px solid #dee5f4; margin-top: 20px;" />
+              <p style="font-size: 12px; color: #657291;">Enviado de forma segura desde el formulario comercial de ReservaFlow</p>
+            </div>
+          `,
+        },
+        {
+          from: resendFromEmail,
+          to: [cleanCorreo],
+          replyTo: contactToEmail,
+          subject: 'Recibimos tu solicitud de demostración de ReservaFlow',
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #172452; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dee5f4; border-radius: 12px;">
+              <h2 style="color: #061250; border-bottom: 2px solid #1660ff; padding-bottom: 8px;">Recibimos tu solicitud</h2>
+              <p>Hola ${escapeHtml(cleanNombre)},</p>
+              <p>Gracias por solicitar una demostración de ReservaFlow.</p>
+              <p>Recibimos los datos de ${escapeHtml(cleanNombreNegocio)} y nos pondremos en contacto contigo para coordinar una sesión personalizada.</p>
+              <p>Durante la demostración revisaremos cómo ReservaFlow puede ayudarte a organizar citas, clientes, servicios y colaboradores desde un solo lugar.</p>
+              <br/>
+              <p>Equipo ReservaFlow<br/>
+              <a href="https://www.reservaflow.app" style="color: #1660ff; text-decoration: none;">www.reservaflow.app</a></p>
+            </div>
+          `,
+        }
+      ]);
 
       if (sendResult.error) {
-        console.error('[Resend Error] Failed to send email:', sendResult.error.message);
+        console.error('[Resend Error] Failed to send email batch');
         return NextResponse.json(
           {
             success: false,
