@@ -1,16 +1,13 @@
+"use client";
+
 import React from 'react';
 import { ArrowRight, Play, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { CompactHeroAgenda } from './CompactHeroAgenda';
+import { useDemoModal } from './DemoModalContext';
 
-interface HeroSectionProps {
-  onOpenDemoModal: () => void;
-  onNavigateToHowItWorks: () => void;
-}
-
-export const HeroSection: React.FC<HeroSectionProps> = ({
-  onOpenDemoModal,
-  onNavigateToHowItWorks,
-}) => {
+export const HeroSection: React.FC = () => {
+  const { openDemoModal } = useDemoModal();
   return (
     <section
       className="relative pt-36 pb-28 md:pt-44 md:pb-32 overflow-hidden text-white"
@@ -47,20 +44,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* CTA Buttons */}
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <button
-                onClick={onOpenDemoModal}
+                onClick={openDemoModal}
                 className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-100 text-[#005696] border-0 text-base font-bold px-8 py-4 rounded-xl transition-all shadow-xl focus:outline-hidden focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#061250] cursor-pointer"
               >
                 <span>Solicitar demostración</span>
                 <ArrowRight className="w-5 h-5 text-[#005696]" />
               </button>
 
-              <button
-                onClick={onNavigateToHowItWorks}
+              <Link
+                href="/#como-funciona"
                 className="inline-flex items-center justify-center gap-2 bg-[#004be4] hover:bg-[#003cb8] text-white border border-white/20 text-base font-bold px-6 py-4 rounded-xl transition-all backdrop-blur-xs focus:outline-hidden focus:ring-2 focus:ring-white cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current text-white" />
                 <span className="text-white">Ver cómo funciona</span>
-              </button>
+              </Link>
             </div>
 
             {/* Support Text */}

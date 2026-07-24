@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useState, useRef } from 'react';
-import { DemoFormData, DemoFormErrors } from '../types';
+import { DemoFormData, DemoFormErrors } from '@/types';
 import { Send, CheckCircle2, AlertCircle, Loader2, Building2, User, Phone, Mail, Users, MessageSquare, Store } from 'lucide-react';
 
 interface DemoFormProps {

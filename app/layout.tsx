@@ -1,0 +1,28 @@
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import { DemoModalProvider } from '@/components/DemoModalContext';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://www.reservaflow.app'),
+  title: 'ReservaFlow - Software de Gestión para Negocios',
+  description: 'Software de gestión para barberías, salones y negocios de servicios. Menos desorden, más claridad.',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es" className={`${inter.variable}`}>
+      <body className="min-h-screen bg-[#f7f9ff] text-[#172452] flex flex-col font-['Inter',sans-serif]">
+        <DemoModalProvider>
+          <Header />
+          <main className="grow">{children}</main>
+          <Footer />
+        </DemoModalProvider>
+      </body>
+    </html>
+  );
+}

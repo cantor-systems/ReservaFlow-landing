@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Clock, CheckCircle2, ArrowRight, Smartphone, Monitor, UserCheck, RotateCcw, Sparkles, AlertTriangle } from 'lucide-react';
 

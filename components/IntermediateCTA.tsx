@@ -1,13 +1,11 @@
+"use client";
+
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { useDemoModal } from './DemoModalContext';
 
-interface IntermediateCTAProps {
-  onOpenDemoModal: () => void;
-}
-
-export const IntermediateCTA: React.FC<IntermediateCTAProps> = ({
-  onOpenDemoModal,
-}) => {
+export const IntermediateCTA: React.FC = () => {
+  const { openDemoModal } = useDemoModal();
   return (
     <section className="py-14 sm:py-16 bg-[#061250] text-white relative overflow-hidden">
       {/* Background radial glow */}
@@ -35,7 +33,7 @@ export const IntermediateCTA: React.FC<IntermediateCTAProps> = ({
           {/* Right Button */}
           <div className="shrink-0 w-full lg:w-auto">
             <button
-              onClick={onOpenDemoModal}
+              onClick={openDemoModal}
               className="w-full lg:w-auto inline-flex items-center justify-center gap-2.5 bg-[#1660ff] hover:bg-[#0c4edf] text-white font-bold text-base px-8 py-4 rounded-xl transition-all shadow-xl hover:shadow-2xl focus:outline-hidden focus:ring-2 focus:ring-white cursor-pointer"
             >
               <span>Solicitar demostración</span>
