@@ -1,26 +1,22 @@
 import React from 'react';
 import { DemoForm } from './DemoForm';
 import { Calendar, CheckCircle, ShieldCheck, ArrowLeft, Clock, Users, Sparkles } from 'lucide-react';
-import { ActivePage } from '../types';
+import Link from 'next/link';
 
-interface DemoPageProps {
-  onNavigate: (page: ActivePage) => void;
-}
-
-export const DemoPage: React.FC<DemoPageProps> = ({ onNavigate }) => {
+export const DemoPage: React.FC = () => {
   return (
     <div className="pt-28 pb-20 bg-[#f7f9ff] min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <div className="mb-8">
-          <button
-            onClick={() => onNavigate('home')}
+          <Link
+            href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#1660ff] hover:text-[#0c4edf] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al inicio</span>
-          </button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">

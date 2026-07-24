@@ -1,25 +1,21 @@
 import React from 'react';
 import { ArrowLeft, ShieldCheck, Lock, FileText } from 'lucide-react';
-import { ActivePage } from '../types';
+import Link from 'next/link';
 
-interface PrivacyPageProps {
-  onNavigate: (page: ActivePage) => void;
-}
-
-export const PrivacyPage: React.FC<PrivacyPageProps> = ({ onNavigate }) => {
+export const PrivacyPage: React.FC = () => {
   return (
     <div className="pt-28 pb-20 bg-white min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <div className="mb-8">
-          <button
-            onClick={() => onNavigate('home')}
+          <Link
+            href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#1660ff] hover:text-[#0c4edf] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al inicio</span>
-          </button>
+          </Link>
         </div>
 
         <div className="space-y-6">
