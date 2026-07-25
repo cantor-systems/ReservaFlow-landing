@@ -5,6 +5,7 @@ import { HowItWorksSection } from '@/components/HowItWorksSection';
 import { FourStepProcess } from '@/components/FourStepProcess';
 import { CoreFeatures } from '@/components/CoreFeatures';
 import { IntermediateCTA } from '@/components/IntermediateCTA';
+import { SolutionExplorer } from '@/components/SolutionExplorer';
 import { FAQSection } from '@/components/FAQSection';
 
 export default function HomePage() {
@@ -17,6 +18,7 @@ export default function HomePage() {
       <FourStepProcess />
       <CoreFeatures />
       <IntermediateCTA />
+      <SolutionExplorer />
       <FAQSection />
     </>
   );

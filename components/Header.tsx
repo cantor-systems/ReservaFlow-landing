@@ -55,20 +55,20 @@ export const Header: React.FC = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8" aria-label="Navegación principal">
             <Link
-              href="/#como-funciona"
-              className="text-sm font-medium text-[#657291] hover:text-[#061250] transition-colors cursor-pointer"
-            >
-              Cómo funciona
-            </Link>
-            <Link
               href="/#beneficios"
-              className="text-sm font-medium text-[#657291] hover:text-[#061250] transition-colors cursor-pointer"
+              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
             >
               Beneficios
             </Link>
             <Link
+              href="/#como-funciona"
+              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
+            >
+              Cómo funciona
+            </Link>
+            <Link
               href="/#faq"
-              className="text-sm font-medium text-[#657291] hover:text-[#061250] transition-colors cursor-pointer"
+              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
             >
               Preguntas frecuentes
             </Link>
@@ -103,18 +103,18 @@ export const Header: React.FC = () => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-[#dee5f4] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-150">
           <Link
-            href="/#como-funciona"
-            onClick={handleNavClick}
-            className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
-          >
-            Cómo funciona
-          </Link>
-          <Link
             href="/#beneficios"
             onClick={handleNavClick}
             className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
           >
             Beneficios
+          </Link>
+          <Link
+            href="/#como-funciona"
+            onClick={handleNavClick}
+            className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
+          >
+            Cómo funciona
           </Link>
           <Link
             href="/#faq"
