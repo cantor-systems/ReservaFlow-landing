@@ -11,6 +11,22 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.reservaflow.app'),
   title: 'ReservaFlow - Software de Gestión para Negocios',
   description: 'Software de gestión para barberías, salones y negocios de servicios. Menos desorden, más claridad.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'es_MX',
+    url: 'https://www.reservaflow.app',
+    siteName: 'ReservaFlow',
+    title: 'ReservaFlow - Software de Gestión para Negocios',
+    description: 'Software de gestión para barberías, salones y negocios de servicios. Menos desorden, más claridad.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ReservaFlow - Software de Gestión para Negocios',
+    description: 'Software de gestión para barberías, salones y negocios de servicios. Menos desorden, más claridad.',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
