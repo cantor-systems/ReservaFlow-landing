@@ -5,6 +5,7 @@ import { ArrowRight, Play, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { CompactHeroAgenda } from './CompactHeroAgenda';
 import { useDemoModal } from './DemoModalContext';
+import { trackHowItWorksClick } from '@/lib/analytics';
 
 export const HeroSection: React.FC = () => {
   const { openDemoModal } = useDemoModal();
@@ -41,7 +42,7 @@ export const HeroSection: React.FC = () => {
             {/* CTA Buttons */}
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
               <button
-                onClick={openDemoModal}
+                onClick={() => openDemoModal('hero')}
                 className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-[#061250] border-0 text-base font-bold px-8 py-4 rounded-xl transition-all shadow-xl hover:shadow-2xl focus:outline-hidden focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#061250] cursor-pointer"
               >
                 <span>Solicitar demostración</span>
@@ -50,6 +51,7 @@ export const HeroSection: React.FC = () => {
 
               <Link
                 href="/#como-funciona"
+                onClick={() => trackHowItWorksClick('hero')}
                 className="inline-flex items-center justify-center gap-2 bg-[#1660ff]/80 hover:bg-[#1660ff] text-white border border-white/20 text-base font-bold px-6 py-4 rounded-xl transition-all backdrop-blur-md focus:outline-hidden focus:ring-2 focus:ring-white cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current text-white" />

@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
               Términos
             </Link>
             <button
-              onClick={openDemoModal}
+              onClick={() => openDemoModal('footer')}
               className="text-[#1660ff] font-bold hover:underline cursor-pointer"
             >
               Solicitar demostración

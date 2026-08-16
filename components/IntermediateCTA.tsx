@@ -33,7 +33,7 @@ export const IntermediateCTA: React.FC = () => {
           {/* Right Button */}
           <div className="shrink-0 w-full lg:w-auto">
             <button
-              onClick={openDemoModal}
+              onClick={() => openDemoModal('intermediate_cta')}
               className="w-full lg:w-auto inline-flex items-center justify-center gap-2.5 bg-[#1660ff] hover:bg-[#0c4edf] text-white font-bold text-base px-8 py-4 rounded-xl transition-all shadow-xl hover:shadow-2xl focus:outline-hidden focus:ring-2 focus:ring-white cursor-pointer"
             >
               <span>Solicitar demostración</span>

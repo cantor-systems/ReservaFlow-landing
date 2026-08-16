@@ -77,7 +77,7 @@ export const Header: React.FC = () => {
           {/* Desktop Action */}
           <div className="hidden md:flex items-center gap-3">
             <button
-              onClick={openDemoModal}
+              onClick={() => openDemoModal('header_desktop')}
               className="inline-flex items-center justify-center gap-2 bg-[#1660ff] hover:bg-[#0c4edf] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs hover:shadow-md cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] focus:ring-offset-2"
             >
               <span>Solicitar demostración</span>
@@ -127,7 +127,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                openDemoModal();
+                openDemoModal('header_mobile');
               }}
               className="w-full flex items-center justify-center gap-2 bg-[#1660ff] hover:bg-[#0c4edf] text-white text-base font-semibold px-4 py-3 rounded-xl shadow-xs"
             >

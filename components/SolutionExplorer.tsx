@@ -1,7 +1,10 @@
+"use client";
+
 import React from 'react';
 import Link from 'next/link';
 import { Scissors, CalendarDays, Sparkles, UsersRound, ArrowUpRight } from 'lucide-react';
 import { solutionLinks } from '@/lib/solution-links';
+import { SolutionType, trackSolutionExploreClick } from '@/lib/analytics';
 
 interface SolutionCardProps {
   title: string;
@@ -11,9 +14,10 @@ interface SolutionCardProps {
   icons: React.ReactNode;
   url: string;
   ariaLabel: string;
+  solutionType: SolutionType;
 }
 
-const SolutionCard: React.FC<SolutionCardProps> = ({ title, description, badge, badgeColor, icons, url, ariaLabel }) => {
+const SolutionCard: React.FC<SolutionCardProps> = ({ title, description, badge, badgeColor, icons, url, ariaLabel, solutionType }) => {
   const isExternal = url.startsWith('http');
   const isDisabled = !url;
 
@@ -24,6 +28,20 @@ const SolutionCard: React.FC<SolutionCardProps> = ({ title, description, badge, 
   const cardBorderStyles = badgeColor === 'blue'
     ? 'hover:border-blue-200/80'
     : 'hover:border-purple-200/80';
+
+  /** Pathname-only destination — strips origin, query string, and hash for both absolute and relative URLs. */
+  const getDestination = (rawUrl: string): string => {
+    try {
+      return new URL(rawUrl, 'https://www.reservaflow.app').pathname;
+    } catch {
+      return rawUrl.split('?')[0].split('#')[0];
+    }
+  };
+
+  const handleExploreClick = () => {
+    // Only fires for active (non-disabled) links.
+    trackSolutionExploreClick(solutionType, getDestination(url));
+  };
 
   return (
     <div className={`bg-gradient-to-b from-white to-[#fcfdff] rounded-2xl border border-[#dee5f4] ${cardBorderStyles} p-6 sm:p-8 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col h-full`}>
@@ -61,6 +79,7 @@ const SolutionCard: React.FC<SolutionCardProps> = ({ title, description, badge, 
             target="_blank"
             rel="noopener noreferrer"
             aria-label={ariaLabel}
+            onClick={handleExploreClick}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:px-5 sm:py-2.5 rounded-xl text-sm font-bold text-white bg-[#1660ff] hover:bg-[#0c4edf] transition-colors shadow-xs hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] focus:ring-offset-2 cursor-pointer"
           >
             Explorar solución
@@ -70,6 +89,7 @@ const SolutionCard: React.FC<SolutionCardProps> = ({ title, description, badge, 
           <Link
             href={url}
             aria-label={ariaLabel}
+            onClick={handleExploreClick}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:px-5 sm:py-2.5 rounded-xl text-sm font-bold text-white bg-[#1660ff] hover:bg-[#0c4edf] transition-colors shadow-xs hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] focus:ring-offset-2 cursor-pointer"
           >
             Explorar solución
@@ -114,6 +134,7 @@ export const SolutionExplorer: React.FC = () => {
             }
             url={solutionLinks.barbershop}
             ariaLabel="Explorar solución para Barberías y Peluquerías"
+            solutionType="barbershop"
           />
           <SolutionCard
             title="Salones de belleza / Estéticas"
@@ -128,6 +149,7 @@ export const SolutionExplorer: React.FC = () => {
             }
             url={solutionLinks.beauty}
             ariaLabel="Explorar solución para Salones de Belleza y Estéticas"
+            solutionType="beauty"
           />
         </div>
 
@@ -135,4 +157,3 @@ export const SolutionExplorer: React.FC = () => {
     </section>
   );
 };
-

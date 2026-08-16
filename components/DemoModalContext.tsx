@@ -2,9 +2,10 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { DemoModal } from './DemoModal';
+import { DemoCTASource, trackDemoCTAClick, trackDemoFormOpen } from '@/lib/analytics';
 
 interface DemoModalContextType {
-  openDemoModal: () => void;
+  openDemoModal: (source: DemoCTASource) => void;
   closeDemoModal: () => void;
 }
 
@@ -13,10 +14,18 @@ const DemoModalContext = createContext<DemoModalContextType | undefined>(undefin
 export function DemoModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const openDemoModal = (source: DemoCTASource) => {
+    // Fire both CTA-click and modal-open events in one place.
+    // No other component should call sendGAEvent for these two events.
+    trackDemoCTAClick(source);
+    trackDemoFormOpen(source);
+    setIsOpen(true);
+  };
+
   return (
     <DemoModalContext.Provider
       value={{
-        openDemoModal: () => setIsOpen(true),
+        openDemoModal,
         closeDemoModal: () => setIsOpen(false),
       }}
     >

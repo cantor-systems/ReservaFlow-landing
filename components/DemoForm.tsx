@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { DemoFormData, DemoFormErrors } from '@/types';
 import { Send, CheckCircle2, AlertCircle, Loader2, Building2, User, Phone, Mail, Users, MessageSquare, Store } from 'lucide-react';
+import { trackDemoFormSubmitSuccess } from '@/lib/analytics';
 
 interface DemoFormProps {
   onSuccessCallback?: () => void;
@@ -134,6 +135,10 @@ export const DemoForm: React.FC<DemoFormProps> = ({
       const data = await response.json();
 
       if (response.ok && data.success) {
+        // Fire conversion event BEFORE resetting form state.
+        // tipoNegocio and numeroColaboradores are predefined select values — not free text.
+        trackDemoFormSubmitSuccess(formData.tipoNegocio, formData.numeroColaboradores);
+
         setSuccessMessage(data.message);
         setFormData({
           nombre: '',
