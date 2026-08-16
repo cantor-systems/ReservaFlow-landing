@@ -4,6 +4,7 @@ import './globals.css';
 import { DemoModalProvider } from '@/components/DemoModalContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { GoogleAnalytics } from '@next/third-parties/google';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </DemoModalProvider>
       </body>
+      <GoogleAnalytics gaId="G-V657L0JXGQ" />
     </html>
   );
 }
