@@ -1,140 +1,181 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowRight, Calendar, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useDemoModal } from './DemoModalContext';
+
+const NAV_LINKS = [
+  { href: '/#beneficios', label: 'Beneficios' },
+  { href: '/#como-funciona', label: 'Cómo funciona' },
+  { href: '/#faq', label: 'Preguntas frecuentes' },
+] as const;
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { openDemoModal } = useDemoModal();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 8);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    desktopQuery.addEventListener('change', handleViewportChange);
+    return () => desktopQuery.removeEventListener('change', handleViewportChange);
   }, []);
 
   const handleNavClick = () => {
     setMobileMenuOpen(false);
   };
 
+  const handleMobileCtaClick = () => {
+    setMobileMenuOpen(false);
+    openDemoModal('header_mobile');
+  };
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#dee5f4] shadow-xs py-3'
-          : 'bg-white/80 backdrop-blur-xs border-b border-[#dee5f4]/60 py-4'
+      className={`fixed top-0 left-0 right-0 z-50 bg-rf-surface border-b border-rf-border font-rf-sans transition-shadow duration-200 ${
+        isScrolled ? 'shadow-xs' : 'shadow-none'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
+      <div className="max-w-rf mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 lg:h-20 items-center justify-between gap-4">
+          {/* Official Corporate Logo */}
           <Link
             href="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 text-left group focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] focus:ring-offset-2 rounded-lg p-1"
-            aria-label="ReservaFlow - Ir al inicio"
+            onClick={handleNavClick}
+            className="inline-flex shrink-0 items-center rounded-rf-control py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
+            aria-label="ReservaFlow — Ir al inicio"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#1660ff] flex items-center justify-center text-white shadow-xs group-hover:bg-[#0c4edf] transition-colors">
-              <Calendar className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <span className="text-xl font-bold tracking-tight text-[#061250]">
-                Reserva<span className="text-[#1660ff]">Flow</span>
-              </span>
-              <span className="block text-[10px] uppercase tracking-wider font-semibold text-[#657291] -mt-1">
-                Software de Gestión
-              </span>
-            </div>
+            <img
+              src="/images/brand/reservaflow-logo-horizontal.svg"
+              alt="ReservaFlow"
+              width={176}
+              height={40}
+              decoding="async"
+              className="block h-auto w-[160px] sm:w-[172px] select-none"
+            />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8" aria-label="Navegación principal">
-            <Link
-              href="/#beneficios"
-              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
-            >
-              Beneficios
-            </Link>
-            <Link
-              href="/#como-funciona"
-              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
-            >
-              Cómo funciona
-            </Link>
-            <Link
-              href="/#faq"
-              className="text-base font-medium text-[#172452] hover:text-[#061250] transition-colors cursor-pointer"
-            >
-              Preguntas frecuentes
-            </Link>
+          <nav
+            className="hidden lg:flex items-center gap-8"
+            aria-label="Navegación principal"
+          >
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center px-1 py-2 text-[15px] font-medium text-rf-foreground hover:text-rf-primary hover:underline underline-offset-4 decoration-2 rounded-rf-control transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* Desktop Action */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center shrink-0">
             <button
+              type="button"
               onClick={() => openDemoModal('header_desktop')}
-              className="inline-flex items-center justify-center gap-2 bg-[#1660ff] hover:bg-[#0c4edf] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs hover:shadow-md cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] focus:ring-offset-2"
+              className="group inline-flex items-center justify-center gap-2 min-h-rf-touch px-5 py-2.5 bg-rf-primary text-rf-primary-foreground text-sm font-semibold rounded-rf-control hover:opacity-90 active:opacity-95 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
             >
               <span>Solicitar demostración</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
             </button>
           </div>
 
-          {/* Mobile menu trigger */}
-          <div className="md:hidden flex items-center gap-2">
+          {/* Mobile Menu Trigger */}
+          <div className="flex lg:hidden items-center">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-[#172452] hover:bg-[#edf3ff] focus:outline-hidden focus:ring-2 focus:ring-[#1660ff]"
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="inline-flex items-center justify-center min-h-rf-touch min-w-rf-touch rounded-rf-control text-rf-foreground hover:bg-rf-surface-subtle transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
               aria-expanded={mobileMenuOpen}
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú de navegación'}
+              aria-controls="mobile-navigation-menu"
+              aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Navigation Panel */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-[#dee5f4] px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-2 duration-150">
-          <Link
-            href="/#beneficios"
-            onClick={handleNavClick}
-            className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
+        <div
+          id="mobile-navigation-menu"
+          className="lg:hidden bg-rf-surface border-t border-rf-border"
+        >
+          <nav
+            aria-label="Navegación móvil"
+            className="max-w-rf mx-auto px-4 sm:px-6 pt-2 pb-5"
           >
-            Beneficios
-          </Link>
-          <Link
-            href="/#como-funciona"
-            onClick={handleNavClick}
-            className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
-          >
-            Cómo funciona
-          </Link>
-          <Link
-            href="/#faq"
-            onClick={handleNavClick}
-            className="block w-full text-left px-3 py-2.5 rounded-lg text-base font-medium text-[#172452] hover:bg-[#f7f9ff]"
-          >
-            Preguntas frecuentes
-          </Link>
-          <div className="pt-2 border-t border-[#dee5f4]">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openDemoModal('header_mobile');
-              }}
-              className="w-full flex items-center justify-center gap-2 bg-[#1660ff] hover:bg-[#0c4edf] text-white text-base font-semibold px-4 py-3 rounded-xl shadow-xs"
-            >
-              <span>Solicitar demostración</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+            <ul className="divide-y divide-rf-border">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={handleNavClick}
+                    className="flex items-center min-h-rf-touch w-full py-3 px-2 text-[15px] font-medium text-rf-foreground hover:text-rf-primary hover:bg-rf-surface-subtle hover:underline underline-offset-4 rounded-rf-control transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="pt-4 mt-2 border-t border-rf-border">
+              <button
+                type="button"
+                onClick={handleMobileCtaClick}
+                className="group w-full inline-flex items-center justify-center gap-2 min-h-rf-touch px-5 py-3 bg-rf-primary text-rf-primary-foreground text-[15px] font-semibold rounded-rf-control hover:opacity-90 active:opacity-95 transition-opacity duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
+              >
+                <span>Solicitar demostración</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </nav>
         </div>
       )}
     </header>
