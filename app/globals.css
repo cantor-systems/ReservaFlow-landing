@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Legacy visual system tokens (preserved during progressive migration) */
 @theme {
   --color-navy: #061250;
   --color-navy-secondary: #0c1a61;
@@ -11,6 +12,104 @@
   --color-muted-text: #657291;
   --color-border-subtle: #dee5f4;
   --font-inter: 'Inter', sans-serif;
+}
+
+:root {
+  /* ==========================================================================
+     Fluid Technology v1.0 — Level 1: Brand Tokens
+     ========================================================================== */
+  --brand-logo-graphite: #101B23; /* Grafito exclusivo de los activos vectoriales oficiales */
+  --brand-graphite: #14181C;      /* Titulares, texto principal y superficies oscuras */
+  --brand-emerald: #10B981;       /* Acentos de identidad */
+  --brand-teal: #0D766E;          /* Acciones primarias y controles interactivos */
+  --brand-slate: #64748B;         /* Información y textos secundarios (sujeto a contraste) */
+  --brand-mist: #F2F4F7;          /* Superficies secundarias */
+  --brand-white: #FFFFFF;         /* Fondos y superficies principales */
+
+  /* Valor técnico auxiliar para bordes discretos (no es un nuevo color corporativo) */
+  --rf-auxiliary-border: #DCE2EA;
+
+  /* ==========================================================================
+     Fluid Technology v1.0 — Level 2: Semantic Tokens
+     ========================================================================== */
+  --rf-background: var(--brand-white);
+  --rf-foreground: var(--brand-graphite);
+  --rf-primary: var(--brand-teal);
+  --rf-primary-foreground: var(--brand-white);
+  --rf-accent: var(--brand-emerald);
+  --rf-surface: var(--brand-white);
+  --rf-surface-subtle: var(--brand-mist);
+  --rf-surface-dark: var(--brand-graphite);
+  --rf-muted-foreground: var(--brand-slate);
+  --rf-border: var(--rf-auxiliary-border);
+  --rf-focus-ring: var(--brand-teal);
+
+  /* ==========================================================================
+     Fluid Technology v1.0 — Typography References (Inter)
+     ========================================================================== */
+  --rf-font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --rf-text-h1-desktop: 3.25rem;      /* 52px (rango 48–56px) */
+  --rf-text-h1-desktop-min: 3rem;     /* 48px */
+  --rf-text-h1-desktop-max: 3.5rem;   /* 56px */
+  --rf-text-h1-mobile: 2.125rem;      /* 34px (rango 32–36px) */
+  --rf-text-h1-mobile-min: 2rem;      /* 32px */
+  --rf-text-h1-mobile-max: 2.25rem;   /* 36px */
+  --rf-text-h2: 2.25rem;              /* 36px (rango 32–40px) */
+  --rf-text-h2-min: 2rem;             /* 32px */
+  --rf-text-h2-max: 2.5rem;           /* 40px */
+  --rf-text-h3: 1.5rem;               /* 24px */
+  --rf-text-body: 1rem;               /* 16px (rango 16–18px) */
+  --rf-text-body-lg: 1.125rem;        /* 18px */
+  --rf-font-regular: 400;
+  --rf-font-medium: 500;
+  --rf-font-semibold: 600;
+  --rf-font-bold: 700;
+
+  /* ==========================================================================
+     Fluid Technology v1.0 — Geometry, Layout & Motion Tokens
+     Escala de espaciado (4, 8, 12, 16, 24, 32, 48, 64, 96px) cubierta por
+     la escala nativa de Tailwind CSS 4 (1, 2, 3, 4, 6, 8, 12, 16, 24).
+     ========================================================================== */
+  --rf-radius-control: 8px;
+  --rf-radius-card: 12px;
+  --rf-radius-module: 16px;
+  --rf-radius-module-lg: 20px;
+
+  --rf-container-max: 1200px;
+
+  --rf-mobile-gutter: 16px;
+  --rf-mobile-gutter-lg: 24px;
+
+  --rf-touch-target: 44px;
+
+  --rf-duration-fast: 150ms;
+  --rf-duration-normal: 200ms;
+  --rf-duration-slow: 250ms;
+}
+
+/* Fluid Technology v1.0 — Tailwind CSS 4 semantic utility mappings */
+@theme inline {
+  --color-rf-background: var(--rf-background);
+  --color-rf-foreground: var(--rf-foreground);
+  --color-rf-primary: var(--rf-primary);
+  --color-rf-primary-foreground: var(--rf-primary-foreground);
+  --color-rf-accent: var(--rf-accent);
+  --color-rf-surface: var(--rf-surface);
+  --color-rf-surface-subtle: var(--rf-surface-subtle);
+  --color-rf-surface-dark: var(--rf-surface-dark);
+  --color-rf-muted-foreground: var(--rf-muted-foreground);
+  --color-rf-border: var(--rf-border);
+  --color-rf-focus: var(--rf-focus-ring);
+
+  --font-rf-sans: var(--rf-font-sans);
+
+  --radius-rf-control: var(--rf-radius-control);
+  --radius-rf-card: var(--rf-radius-card);
+  --radius-rf-module: var(--rf-radius-module);
+  --radius-rf-module-lg: var(--rf-radius-module-lg);
+
+  --container-rf: var(--rf-container-max);
+  --spacing-rf-touch: var(--rf-touch-target);
 }
 
 @layer base {
