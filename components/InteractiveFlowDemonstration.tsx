@@ -1,461 +1,841 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Clock, CheckCircle2, ArrowRight, Smartphone, Monitor, UserCheck, RotateCcw, Sparkles, AlertTriangle } from 'lucide-react';
+import {
+  Calendar,
+  Clock,
+  User,
+  CheckCircle2,
+  RefreshCw,
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  RotateCcw,
+  Sparkles,
+  Scissors,
+  Stethoscope,
+  Activity,
+  CalendarPlus,
+} from 'lucide-react';
+
+type SectorId = 'peluqueria' | 'barberia' | 'dental' | 'fisioterapia';
+type AppointmentStatus = 'Confirmada' | 'En proceso' | 'Pendiente';
 
 interface AgendaItem {
-  id: string;
-  service: string;
-  staff: string;
-  time: string;
-  client: string;
-  price: string;
-  status: string;
-  isNew?: boolean;
+  readonly id: string;
+  readonly time: string;
+  readonly service: string;
+  readonly client: string;
+  readonly professional: string;
+  readonly status: AppointmentStatus;
+}
+
+interface SectorScenario {
+  readonly id: SectorId;
+  readonly label: string;
+  readonly icon: typeof Sparkles;
+  readonly defaultClient: string;
+  readonly services: readonly string[];
+  readonly professionals: readonly string[];
+  readonly initialAppointments: readonly AgendaItem[];
+}
+
+const TIME_SLOTS = [
+  '09:00 AM',
+  '10:30 AM',
+  '12:00 PM',
+  '02:00 PM',
+  '03:30 PM',
+  '05:00 PM',
+] as const;
+
+const STATUS_STYLES: Record<
+  AppointmentStatus,
+  { badgeClass: string; icon: typeof CheckCircle2 }
+> = {
+  Confirmada: {
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    icon: CheckCircle2,
+  },
+  'En proceso': {
+    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+    icon: RefreshCw,
+  },
+  Pendiente: {
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    icon: AlertCircle,
+  },
+};
+
+const SCENARIOS: readonly SectorScenario[] = [
+  {
+    id: 'peluqueria',
+    label: 'Peluquería',
+    icon: Sparkles,
+    defaultClient: 'Valeria Ramos',
+    services: [
+      'Corte de cabello',
+      'Coloración',
+      'Peinado',
+      'Tratamiento capilar',
+    ],
+    professionals: ['Laura Méndez', 'Camila Ortiz', 'Sofía Vega'],
+    initialAppointments: [
+      {
+        id: 'pel-1',
+        time: '10:30 AM',
+        service: 'Coloración',
+        client: 'Mariana Ruiz',
+        professional: 'Laura Méndez',
+        status: 'Confirmada',
+      },
+      {
+        id: 'pel-2',
+        time: '12:00 PM',
+        service: 'Peinado',
+        client: 'Andrea Soto',
+        professional: 'Camila Ortiz',
+        status: 'En proceso',
+      },
+      {
+        id: 'pel-3',
+        time: '03:30 PM',
+        service: 'Tratamiento capilar',
+        client: 'Daniela Cruz',
+        professional: 'Sofía Vega',
+        status: 'Pendiente',
+      },
+    ],
+  },
+  {
+    id: 'barberia',
+    label: 'Barbería',
+    icon: Scissors,
+    defaultClient: 'Carlos Herrera',
+    services: [
+      'Corte clásico',
+      'Perfilado de barba',
+      'Corte y barba',
+      'Afeitado tradicional',
+    ],
+    professionals: ['Alejandro Morales', 'Diego Torres', 'Mateo Silva'],
+    initialAppointments: [
+      {
+        id: 'bar-1',
+        time: '10:30 AM',
+        service: 'Corte y barba',
+        client: 'Fernando Gil',
+        professional: 'Alejandro Morales',
+        status: 'Confirmada',
+      },
+      {
+        id: 'bar-2',
+        time: '12:00 PM',
+        service: 'Perfilado de barba',
+        client: 'Roberto Peña',
+        professional: 'Diego Torres',
+        status: 'En proceso',
+      },
+      {
+        id: 'bar-3',
+        time: '03:30 PM',
+        service: 'Afeitado tradicional',
+        client: 'Javier Luna',
+        professional: 'Mateo Silva',
+        status: 'Pendiente',
+      },
+    ],
+  },
+  {
+    id: 'dental',
+    label: 'Dental',
+    icon: Stethoscope,
+    defaultClient: 'Lucía Mendoza',
+    services: [
+      'Consulta inicial',
+      'Limpieza dental',
+      'Consulta de revisión',
+      'Valoración dental',
+    ],
+    professionals: [
+      'Dra. Elena Vargas',
+      'Dr. Ricardo Navarro',
+      'Dra. Paula Castro',
+    ],
+    initialAppointments: [
+      {
+        id: 'den-1',
+        time: '10:30 AM',
+        service: 'Limpieza dental',
+        client: 'Jorge Díaz',
+        professional: 'Dra. Elena Vargas',
+        status: 'Confirmada',
+      },
+      {
+        id: 'den-2',
+        time: '12:00 PM',
+        service: 'Consulta de revisión',
+        client: 'Ana Torres',
+        professional: 'Dr. Ricardo Navarro',
+        status: 'En proceso',
+      },
+      {
+        id: 'den-3',
+        time: '03:30 PM',
+        service: 'Valoración dental',
+        client: 'Raúl Campos',
+        professional: 'Dra. Paula Castro',
+        status: 'Pendiente',
+      },
+    ],
+  },
+  {
+    id: 'fisioterapia',
+    label: 'Fisioterapia',
+    icon: Activity,
+    defaultClient: 'Gabriel Ríos',
+    services: [
+      'Valoración inicial',
+      'Sesión de fisioterapia',
+      'Rehabilitación',
+      'Sesión de seguimiento',
+    ],
+    professionals: [
+      'Lic. Marcos Delgado',
+      'Lic. Renata Flores',
+      'Lic. Hugo Paredes',
+    ],
+    initialAppointments: [
+      {
+        id: 'fis-1',
+        time: '10:30 AM',
+        service: 'Sesión de fisioterapia',
+        client: 'Patricia León',
+        professional: 'Lic. Marcos Delgado',
+        status: 'Confirmada',
+      },
+      {
+        id: 'fis-2',
+        time: '12:00 PM',
+        service: 'Rehabilitación',
+        client: 'Sergio Molina',
+        professional: 'Lic. Renata Flores',
+        status: 'En proceso',
+      },
+      {
+        id: 'fis-3',
+        time: '03:30 PM',
+        service: 'Sesión de seguimiento',
+        client: 'Claudia Vera',
+        professional: 'Lic. Hugo Paredes',
+        status: 'Pendiente',
+      },
+    ],
+  },
+];
+
+function getTimeIndex(time: string): number {
+  const index = TIME_SLOTS.indexOf(time as (typeof TIME_SLOTS)[number]);
+  return index === -1 ? TIME_SLOTS.length : index;
+}
+
+function sortChronologically(items: readonly AgendaItem[]): AgendaItem[] {
+  return [...items].sort((a, b) => getTimeIndex(a.time) - getTimeIndex(b.time));
+}
+
+function findFirstAvailableSlot(
+  appointments: readonly AgendaItem[],
+  professional: string
+): string {
+  const available = TIME_SLOTS.find(
+    (slot) =>
+      !appointments.some(
+        (item) => item.professional === professional && item.time === slot
+      )
+  );
+  return available ?? '';
 }
 
 export const InteractiveFlowDemonstration: React.FC = () => {
-  const [selectedService, setSelectedService] = useState('Corte y Estilizado');
-  const [selectedStaff, setSelectedStaff] = useState('Alejandro M.');
-  const [selectedTime, setSelectedTime] = useState('11:00 AM');
-  const [clientName, setClientName] = useState('Miguel Ángel T.');
-  const [validationError, setValidationError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const defaultScenario = SCENARIOS[0];
+  const initialSortedAgenda = sortChronologically(
+    defaultScenario.initialAppointments
+  );
 
-  const initialAgenda: AgendaItem[] = [
-    {
-      id: 'default-1',
-      service: 'Corte y Estilizado',
-      staff: 'Alejandro M.',
-      time: '11:00 AM',
-      client: 'Miguel Ángel T.',
-      price: '$25.00',
-      status: 'Confirmada',
-    },
-    {
-      id: 'default-2',
-      service: 'Tinte + Peinado Especial',
-      staff: 'Laura R.',
-      time: '01:30 PM',
-      client: 'Sofía L.',
-      price: '$45.00',
-      status: 'En proceso',
-    },
-    {
-      id: 'default-3',
-      service: 'Corte Tradicional + Lavado',
-      staff: 'Carlos T.',
-      time: '04:15 PM',
-      client: 'Andrés V.',
-      price: '$28.00',
-      status: 'Confirmada',
-    },
-  ];
+  const [activeSectorId, setActiveSectorId] = useState<SectorId>(
+    defaultScenario.id
+  );
+  const [agendaList, setAgendaList] = useState<AgendaItem[]>(initialSortedAgenda);
+  const [clientName, setClientName] = useState<string>(
+    defaultScenario.defaultClient
+  );
+  const [selectedService, setSelectedService] = useState<string>(
+    defaultScenario.services[0]
+  );
+  const [selectedProfessional, setSelectedProfessional] = useState<string>(
+    defaultScenario.professionals[0]
+  );
+  const [selectedTime, setSelectedTime] = useState<string>(() =>
+    findFirstAvailableSlot(
+      initialSortedAgenda,
+      defaultScenario.professionals[0]
+    )
+  );
+  const [validationError, setValidationError] = useState<string>('');
+  const [confirmationMessage, setConfirmationMessage] = useState<string>('');
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  const [agendaList, setAgendaList] = useState<AgendaItem[]>(initialAgenda);
-  const [bookingFeedbackMessage, setBookingFeedbackMessage] = useState('');
-  const [isSuccessState, setIsSuccessState] = useState(false);
+  const timersRef = useRef<number[]>([]);
+  const bookingCounterRef = useRef<number>(1);
+  const agendaScrollRef = useRef<HTMLDivElement>(null);
 
-  const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const activeScenario =
+    SCENARIOS.find((item) => item.id === activeSectorId) ?? SCENARIOS[0];
 
-  const addTimer = (timerId: ReturnType<typeof setTimeout>) => {
-    timerRefs.current.push(timerId);
+  const clearPendingTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
   };
 
-  const clearAllTimers = () => {
-    timerRefs.current.forEach((t) => clearTimeout(t));
-    timerRefs.current = [];
+  const scheduleTimer = (callback: () => void, delayMs: number) => {
+    const id = window.setTimeout(callback, delayMs);
+    timersRef.current.push(id);
   };
 
   useEffect(() => {
     return () => {
-      clearAllTimers();
+      clearPendingTimers();
     };
   }, []);
 
-  const services = [
-    { name: 'Corte y Estilizado', price: '$25.00' },
-    { name: 'Barba & Perfilado', price: '$20.00' },
-    { name: 'Tratamiento Capilar', price: '$35.00' },
-    { name: 'Servicio Full', price: '$45.00' },
-  ];
+  // Keep newly added chronological appointment perceptible inside the internal agenda scroll container
+  useEffect(() => {
+    if (!highlightedId || !agendaScrollRef.current) return;
+    const container = agendaScrollRef.current;
+    const target = container.querySelector<HTMLElement>(
+      `[data-booking-id="${highlightedId}"]`
+    );
+    if (!target) return;
 
-  const times = ['09:30 AM', '11:00 AM', '01:30 PM', '03:15 PM', '05:00 PM'];
+    const targetTop = target.offsetTop;
+    const targetBottom = targetTop + target.offsetHeight;
+    const viewTop = container.scrollTop;
+    const viewBottom = viewTop + container.clientHeight;
 
-  // Helper to check if a specific staff and time combination is already booked
-  const isTimeSlotBooked = (staff: string, time: string): boolean => {
+    if (targetTop < viewTop || targetBottom > viewBottom) {
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      container.scrollTo({
+        top: Math.max(0, targetTop - 12),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }, [highlightedId]);
+
+  const isSlotOccupied = (professional: string, time: string): boolean => {
     return agendaList.some(
-      (item) => item.staff === staff && item.time === time
+      (item) => item.professional === professional && item.time === time
     );
   };
 
-  const currentSlotIsOccupied = isTimeSlotBooked(selectedStaff, selectedTime);
+  const hasAvailableSlots = TIME_SLOTS.some(
+    (slot) => !isSlotOccupied(selectedProfessional, slot)
+  );
+  const currentSlotOccupied =
+    selectedTime !== '' && isSlotOccupied(selectedProfessional, selectedTime);
 
-  const handleSimulateBooking = (e: React.FormEvent) => {
-    e.preventDefault();
+  const applyScenarioState = (scenario: SectorScenario, feedback = '') => {
+    clearPendingTimers();
+    const sorted = sortChronologically(scenario.initialAppointments);
+    const defaultProf = scenario.professionals[0];
+    const firstSlot = findFirstAvailableSlot(sorted, defaultProf);
 
-    if (isSubmitting || isSuccessState) {
-      return;
+    setActiveSectorId(scenario.id);
+    setAgendaList(sorted);
+    setClientName(scenario.defaultClient);
+    setSelectedService(scenario.services[0]);
+    setSelectedProfessional(defaultProf);
+    setSelectedTime(firstSlot);
+    setValidationError('');
+    setHighlightedId(null);
+    setConfirmationMessage(feedback);
+
+    if (agendaScrollRef.current) {
+      agendaScrollRef.current.scrollTop = 0;
     }
+
+    if (feedback) {
+      scheduleTimer(() => setConfirmationMessage(''), 3000);
+    }
+  };
+
+  const handleSectorChange = (scenario: SectorScenario) => {
+    if (scenario.id === activeSectorId) return;
+    applyScenarioState(scenario);
+  };
+
+  const handleProfessionalChange = (nextProfessional: string) => {
+    setSelectedProfessional(nextProfessional);
+    setValidationError('');
+    setConfirmationMessage('');
+
+    if (
+      !selectedTime ||
+      isSlotOccupied(nextProfessional, selectedTime)
+    ) {
+      setSelectedTime(findFirstAvailableSlot(agendaList, nextProfessional));
+    }
+  };
+
+  const handleResetSimulation = () => {
+    applyScenarioState(
+      activeScenario,
+      `Simulación de ${activeScenario.label} reiniciada.`
+    );
+  };
+
+  const handleConfirmBooking = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     const trimmedName = clientName.trim();
     if (!trimmedName) {
-      setValidationError('Por favor ingresa un nombre para el cliente.');
-      return;
-    }
-    if (!selectedService) {
-      setValidationError('Selecciona un servicio.');
-      return;
-    }
-    if (!selectedStaff) {
-      setValidationError('Selecciona un colaborador.');
-      return;
-    }
-    if (!selectedTime) {
-      setValidationError('Selecciona un horario.');
+      setValidationError('Ingresa un nombre para registrar la cita ilustrativa.');
       return;
     }
 
-    if (currentSlotIsOccupied) {
+    if (!hasAvailableSlots) {
       setValidationError(
-        `El horario de las ${selectedTime} ya está reservado para ${selectedStaff}. Por favor selecciona otro horario o colaborador.`
+        `No quedan horarios disponibles para ${selectedProfessional}. Selecciona otro profesional o reinicia la simulación.`
       );
       return;
     }
 
+    if (!selectedTime || currentSlotOccupied) {
+      setValidationError(
+        `El horario seleccionado ya está ocupado para ${selectedProfessional}. Elige otro horario disponible.`
+      );
+      return;
+    }
+
+    clearPendingTimers();
     setValidationError('');
-    setIsSubmitting(true);
 
-    // Simulate short processing to avoid instant double-click
-    const processTimer = setTimeout(() => {
-      const matchedService = services.find((s) => s.name === selectedService);
-      const calculatedPrice = matchedService ? matchedService.price : '$25.00';
+    const newId = `sim-${activeScenario.id}-${bookingCounterRef.current++}`;
+    const newBooking: AgendaItem = {
+      id: newId,
+      time: selectedTime,
+      service: selectedService,
+      client: trimmedName,
+      professional: selectedProfessional,
+      status: 'Confirmada',
+    };
 
-      const newBooking: AgendaItem = {
-        id: `booking-${Date.now()}`,
-        service: selectedService,
-        staff: selectedStaff,
-        time: selectedTime,
-        client: trimmedName,
-        price: calculatedPrice,
-        status: 'Confirmada',
-        isNew: true,
-      };
+    const nextAgenda = sortChronologically([...agendaList, newBooking]);
+    const nextSlot = findFirstAvailableSlot(nextAgenda, selectedProfessional);
 
-      setAgendaList((prev) => [newBooking, ...prev.map((item) => ({ ...item, isNew: false }))]);
-      setIsSubmitting(false);
-      setIsSuccessState(true);
-      setBookingFeedbackMessage(`Reserva agregada a la agenda de ${selectedStaff}`);
+    setAgendaList(nextAgenda);
+    setSelectedTime(nextSlot);
+    setHighlightedId(newId);
+    setConfirmationMessage(
+      `Cita registrada para ${trimmedName} a las ${newBooking.time} con ${selectedProfessional}.`
+    );
 
-      // Revert success state on button after 3.5 seconds
-      const successTimer = setTimeout(() => {
-        setIsSuccessState(false);
-      }, 3500);
-      addTimer(successTimer);
-
-      // Clear feedback message after 5 seconds
-      const feedbackTimer = setTimeout(() => {
-        setBookingFeedbackMessage('');
-      }, 5000);
-      addTimer(feedbackTimer);
-    }, 400);
-
-    addTimer(processTimer);
-  };
-
-  const handleResetSimulation = () => {
-    clearAllTimers();
-    setAgendaList(initialAgenda);
-    setClientName('Miguel Ángel T.');
-    setSelectedService('Corte y Estilizado');
-    setSelectedStaff('Alejandro M.');
-    setSelectedTime('09:30 AM'); // Pick an unbooked time slot
-    setValidationError('');
-    setIsSubmitting(false);
-    setIsSuccessState(false);
-    setBookingFeedbackMessage('Demostración reiniciada.');
-
-    const resetFeedbackTimer = setTimeout(() => {
-      setBookingFeedbackMessage('');
-    }, 3000);
-    addTimer(resetFeedbackTimer);
+    scheduleTimer(() => {
+      setHighlightedId(null);
+    }, 4500);
   };
 
   return (
-    <div className="bg-[#061250] rounded-3xl p-4 sm:p-6 lg:p-8 border border-[#dee5f4] shadow-2xl text-white">
-      {/* Explanation Banner */}
-      <div className="mb-6 pb-4 border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="w-3 h-3 rounded-full bg-[#1660ff] animate-pulse shrink-0" />
-          <h3 className="text-base sm:text-lg font-extrabold text-white">Demostración del Flujo de Reserva</h3>
-        </div>
+    <div className="space-y-5 sm:space-y-6">
+      {/* Block 2 — Multisector Selector */}
+      <div
+        role="group"
+        aria-label="Seleccionar sector de demostración"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"
+      >
+        {SCENARIOS.map((scenario) => {
+          const Icon = scenario.icon;
+          const isActive = scenario.id === activeSectorId;
 
-        <div className="flex items-center gap-3">
+          return (
+            <button
+              key={scenario.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => handleSectorChange(scenario)}
+              className={`inline-flex items-center justify-center gap-2.5 min-h-rf-touch px-3.5 py-2.5 rounded-rf-card border text-sm font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2 ${
+                isActive
+                  ? 'bg-rf-surface border-rf-primary ring-1 ring-rf-primary text-rf-primary shadow-xs'
+                  : 'bg-rf-surface/75 border-rf-border text-rf-foreground hover:bg-rf-surface hover:border-rf-primary/50'
+              }`}
+            >
+              <Icon
+                className={`w-4 h-4 shrink-0 ${
+                  isActive ? 'text-rf-primary' : 'text-rf-muted-foreground'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{scenario.label}</span>
+              {isActive && (
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-rf-accent shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Block 3 — Interactive Booking & Agenda Simulator */}
+      <div className="space-y-4">
+        {/* Simulator Context Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-rf-foreground bg-rf-surface border border-rf-border px-3 py-1.5 rounded-full">
+            <span
+              className="w-2 h-2 rounded-full bg-rf-accent shrink-0"
+              aria-hidden="true"
+            />
+            <span>Simulación interactiva · {activeScenario.label}</span>
+          </div>
+
           <button
             type="button"
             onClick={handleResetSimulation}
-            aria-label="Reiniciar simulación de reserva"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/20 px-3 py-1.5 rounded-xl transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1660ff]"
+            className="inline-flex items-center gap-1.5 min-h-rf-touch px-3.5 py-2 rounded-rf-control bg-rf-surface border border-rf-border text-xs sm:text-sm font-medium text-rf-foreground hover:border-rf-primary hover:text-rf-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Reiniciar simulación</span>
           </button>
         </div>
-      </div>
 
-      {/* Accessible Live Region for confirmation feedback */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {bookingFeedbackMessage}
-        {validationError}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left Panel: Formulario de Reserva del Cliente */}
-        <div className="lg:col-span-5 bg-white text-[#061250] rounded-2xl p-5 sm:p-6 border border-[#dee5f4] shadow-lg">
-          <div className="flex items-center justify-between pb-3.5 border-b border-[#dee5f4] mb-5">
-            <div className="flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-[#1660ff]" />
-              <h4 className="font-extrabold text-[#061250] text-base">1. Reserva del Cliente</h4>
-            </div>
-            <span className="text-xs font-bold text-[#1660ff] bg-[#edf3ff] border border-[#dee5f4] px-2.5 py-0.5 rounded-full">
-              Vista Cliente
-            </span>
-          </div>
-
-          <form onSubmit={handleSimulateBooking} className="space-y-4">
-            {validationError && (
-              <div
-                role="alert"
-                className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-bold text-rose-700 flex items-start gap-2"
-              >
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <span>{validationError}</span>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="input-client-name" className="block text-xs font-extrabold text-[#061250] mb-1.5">
-                Nombre del Cliente <span className="text-rose-500">*</span>
-              </label>
-              <input
-                id="input-client-name"
-                type="text"
-                value={clientName}
-                maxLength={100}
-                onChange={(e) => {
-                  setClientName(e.target.value);
-                  if (validationError) setValidationError('');
-                }}
-                aria-label="Nombre del cliente"
-                aria-required="true"
-                className="w-full bg-[#f7f9ff] border border-[#dee5f4] rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#061250] placeholder:text-[#657291] focus:outline-hidden focus:ring-2 focus:ring-[#1660ff]"
-                placeholder="Escribe un nombre..."
-              />
-            </div>
-
-            <fieldset className="border-0 p-0 m-0">
-              <legend className="block text-xs font-extrabold text-[#061250] mb-1.5">
-                Servicio Deseado <span className="text-rose-500">*</span>
-              </legend>
-              <div className="grid grid-cols-2 gap-2">
-                {services.map((svc) => (
-                  <button
-                    key={svc.name}
-                    type="button"
-                    aria-pressed={selectedService === svc.name}
-                    onClick={() => {
-                      setSelectedService(svc.name);
-                      if (validationError) setValidationError('');
-                    }}
-                    aria-label={`Seleccionar servicio ${svc.name}`}
-                    className={`text-xs p-3 rounded-xl border font-bold text-left transition-all cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] ${
-                      selectedService === svc.name
-                        ? 'bg-[#1660ff] text-white border-[#1660ff] shadow-sm'
-                        : 'bg-[#f7f9ff] text-[#061250] border-[#dee5f4] hover:bg-[#edf3ff]'
-                    }`}
-                  >
-                    <div className="font-extrabold">{svc.name}</div>
-                    <div className={`mt-0.5 ${selectedService === svc.name ? 'text-blue-100' : 'text-[#475467]'}`}>
-                      {svc.price}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <div>
-              <label htmlFor="select-collaborator" className="block text-xs font-extrabold text-[#061250] mb-1.5">
-                Colaborador Preferido <span className="text-rose-500">*</span>
-              </label>
-              <select
-                id="select-collaborator"
-                value={selectedStaff}
-                onChange={(e) => {
-                  setSelectedStaff(e.target.value);
-                  if (validationError) setValidationError('');
-                }}
-                aria-label="Seleccionar colaborador"
-                className="w-full bg-[#f7f9ff] border border-[#dee5f4] rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-[#061250] focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] cursor-pointer"
-              >
-                <option value="Alejandro M.">Alejandro M. (Barbería)</option>
-                <option value="Laura R.">Laura R. (Estilista Senior)</option>
-                <option value="Carlos T.">Carlos T. (Especialista Capilar)</option>
-              </select>
-            </div>
-
-            <fieldset className="border-0 p-0 m-0">
-              <legend className="block text-xs font-extrabold text-[#061250] mb-1.5">
-                Horario Disponible <span className="text-rose-500">*</span>
-              </legend>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {times.map((t) => {
-                  const occupied = isTimeSlotBooked(selectedStaff, t);
-                  const isSelected = selectedTime === t;
-
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      aria-pressed={isSelected}
-                      aria-disabled={occupied}
-                      disabled={occupied}
-                      onClick={() => {
-                        if (!occupied) {
-                          setSelectedTime(t);
-                          if (validationError) setValidationError('');
-                        }
-                      }}
-                      aria-label={
-                        occupied
-                          ? `Horario ${t} no disponible para ${selectedStaff}`
-                          : `Seleccionar horario ${t}`
-                      }
-                      className={`text-xs py-2 px-1 rounded-lg border font-bold text-center transition-all focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] ${
-                        occupied
-                          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
-                          : isSelected
-                          ? 'bg-[#061250] text-white border-[#061250] cursor-pointer'
-                          : 'bg-[#f7f9ff] text-[#061250] border-[#dee5f4] hover:bg-[#edf3ff] cursor-pointer'
-                      }`}
-                    >
-                      <div>{t}</div>
-                      {occupied && (
-                        <span className="text-[9px] font-bold text-rose-600 block mt-0.5 uppercase tracking-tight">
-                          No disponible
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {currentSlotIsOccupied && (
-              <p className="text-[11px] font-bold text-rose-600 flex items-center gap-1.5 bg-rose-50 p-2 rounded-lg border border-rose-200">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span>Horario no disponible para este colaborador.</span>
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting || currentSlotIsOccupied}
-              aria-label={isSuccessState ? 'Reserva confirmada' : 'Confirmar reserva'}
-              className={`w-full mt-3 font-bold text-sm py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-[#1660ff] ${
-                isSubmitting || currentSlotIsOccupied
-                  ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
-                  : isSuccessState
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
-                  : 'bg-[#1660ff] hover:bg-[#0c4edf] text-white cursor-pointer'
-              }`}
-            >
-              {isSubmitting ? (
-                <span>Procesando reserva...</span>
-              ) : isSuccessState ? (
-                <>
-                  <CheckCircle2 className="w-5 h-5 text-white" />
-                  <span>Reserva confirmada</span>
-                </>
-              ) : (
-                <>
-                  <span>Confirmar reserva</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
+        {/* Accessible Live Region */}
+        <div aria-live="polite" aria-atomic="true" className="sr-only">
+          {confirmationMessage || validationError}
         </div>
 
-        {/* Right Panel: Agenda del Día en Tiempo Real */}
-        <div className="lg:col-span-7 bg-[#081754] rounded-2xl p-5 sm:p-6 border border-white/20 shadow-lg text-white flex flex-col justify-between min-h-[440px]">
-          <div>
-            <div className="flex items-center justify-between pb-3.5 border-b border-white/20 mb-4">
-              <div className="flex items-center gap-2">
-                <Monitor className="w-5 h-5 text-blue-300" />
-                <h4 className="font-extrabold text-white text-base">2. Agenda del Día Reflejada</h4>
+        {/* Two-Panel Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          {/* Left Panel — Reserva del cliente */}
+          <div className="lg:col-span-5 bg-rf-surface border border-rf-border rounded-rf-module p-5 sm:p-6 shadow-xs">
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-5 border-b border-rf-border">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-rf-control bg-rf-surface-subtle border border-rf-border flex items-center justify-center text-rf-primary shrink-0">
+                  <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-semibold text-rf-foreground leading-tight">
+                  Reserva del cliente
+                </h3>
               </div>
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Sincronización Inmediata
+              <span className="text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+                Paso 1
               </span>
             </div>
 
-            {/* Notification Banner */}
-            {bookingFeedbackMessage && (
-              <div className="mb-4 p-3.5 bg-emerald-500/25 border border-emerald-400/50 rounded-xl text-xs text-emerald-100 flex items-center gap-2.5 animate-in fade-in duration-200">
-                <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" />
-                <span className="font-bold">{bookingFeedbackMessage}</span>
-              </div>
-            )}
-
-            {/* Agenda items list */}
-            <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-              {agendaList.map((item) => (
+            <form onSubmit={handleConfirmBooking} className="space-y-4" noValidate>
+              {validationError && (
                 <div
-                  key={item.id}
-                  className={`p-4 rounded-xl border transition-all ${
-                    item.isNew
-                      ? 'bg-emerald-500/25 border-emerald-400 ring-2 ring-emerald-400/40 shadow-lg'
-                      : 'bg-white/10 border-white/15 hover:bg-white/15'
-                  }`}
+                  role="alert"
+                  className="p-3 rounded-rf-control bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-start gap-2"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-blue-300" />
-                      <span className="text-xs font-black text-white">{item.time}</span>
-                      {item.isNew && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400 text-[#061250]">
-                          ¡Nueva Cita!
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-xs font-bold text-blue-100">
-                      Colaborador: <strong className="text-white font-extrabold">{item.staff}</strong>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <div>
-                      <h5 className="text-sm font-extrabold text-white">{item.service}</h5>
-                      <p className="text-xs text-blue-100 font-medium">
-                        Cliente: <strong className="text-white">{item.client}</strong>
-                      </p>
-                    </div>
-                    <span className="text-xs font-black text-emerald-300 bg-emerald-500/25 border border-emerald-400/40 px-2.5 py-1 rounded-lg">
-                      {item.price}
-                    </span>
-                  </div>
+                  <AlertTriangle
+                    className="w-4 h-4 text-rose-600 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{validationError}</span>
                 </div>
-              ))}
-            </div>
+              )}
+
+              {/* Client Name */}
+              <div>
+                <label
+                  htmlFor="rf-demo-client-name"
+                  className="block text-xs font-semibold text-rf-foreground mb-1.5"
+                >
+                  Nombre del cliente
+                </label>
+                <input
+                  id="rf-demo-client-name"
+                  type="text"
+                  value={clientName}
+                  maxLength={80}
+                  onChange={(e) => {
+                    setClientName(e.target.value);
+                    if (validationError) setValidationError('');
+                  }}
+                  placeholder="Ej. Valeria Ramos"
+                  className="w-full min-h-rf-touch bg-rf-surface border border-rf-border rounded-rf-control px-3.5 py-2 text-sm font-medium text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1"
+                />
+              </div>
+
+              {/* Service Selection */}
+              <fieldset className="border-0 p-0 m-0">
+                <legend className="block text-xs font-semibold text-rf-foreground mb-1.5">
+                  Servicio
+                </legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {activeScenario.services.map((service) => {
+                    const isSelected = selectedService === service;
+                    return (
+                      <button
+                        key={service}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedService(service);
+                          if (validationError) setValidationError('');
+                        }}
+                        className={`min-h-rf-touch px-3 py-2 rounded-rf-control border text-left text-xs sm:text-[13px] font-medium leading-snug transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 ${
+                          isSelected
+                            ? 'bg-rf-primary text-rf-primary-foreground border-rf-primary font-semibold'
+                            : 'bg-rf-surface-subtle/60 text-rf-foreground border-rf-border hover:bg-rf-surface-subtle hover:border-rf-primary/50'
+                        }`}
+                      >
+                        {service}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Professional Selection */}
+              <div>
+                <label
+                  htmlFor="rf-demo-professional"
+                  className="block text-xs font-semibold text-rf-foreground mb-1.5"
+                >
+                  Profesional
+                </label>
+                <select
+                  id="rf-demo-professional"
+                  value={selectedProfessional}
+                  onChange={(e) => handleProfessionalChange(e.target.value)}
+                  className="w-full min-h-rf-touch bg-rf-surface border border-rf-border rounded-rf-control px-3.5 py-2 text-sm font-medium text-rf-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1"
+                >
+                  {activeScenario.professionals.map((professional) => (
+                    <option key={professional} value={professional}>
+                      {professional}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Time Slot Selection */}
+              <fieldset className="border-0 p-0 m-0">
+                <legend className="block text-xs font-semibold text-rf-foreground mb-1.5">
+                  Horario disponible
+                </legend>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {TIME_SLOTS.map((slot) => {
+                    const occupied = isSlotOccupied(selectedProfessional, slot);
+                    const isSelected = !occupied && selectedTime === slot;
+
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={occupied}
+                        aria-pressed={isSelected}
+                        aria-disabled={occupied}
+                        aria-label={
+                          occupied
+                            ? `Horario ${slot} ocupado para ${selectedProfessional}`
+                            : `Seleccionar horario ${slot}`
+                        }
+                        onClick={() => {
+                          if (!occupied) {
+                            setSelectedTime(slot);
+                            if (validationError) setValidationError('');
+                          }
+                        }}
+                        className={`min-h-rf-touch px-2 py-1.5 rounded-rf-control border text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 ${
+                          occupied
+                            ? 'bg-rf-surface-subtle text-rf-muted-foreground border-rf-border cursor-not-allowed opacity-70'
+                            : isSelected
+                            ? 'bg-rf-surface-dark text-rf-primary-foreground border-rf-surface-dark font-semibold cursor-pointer'
+                            : 'bg-rf-surface text-rf-foreground border-rf-border hover:border-rf-primary hover:text-rf-primary cursor-pointer'
+                        }`}
+                      >
+                        <span className="block text-xs font-semibold tabular-nums">
+                          {slot}
+                        </span>
+                        {occupied && (
+                          <span className="block text-[10px] font-medium text-rf-muted-foreground mt-0.5">
+                            Ocupado
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {!hasAvailableSlots && (
+                <p className="p-3 rounded-rf-control bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 flex items-start gap-2">
+                  <AlertCircle
+                    className="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Todos los horarios de esta simulación están ocupados para{' '}
+                    {selectedProfessional}. Selecciona otro profesional o
+                    reinicia la simulación.
+                  </span>
+                </p>
+              )}
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={!hasAvailableSlots || !selectedTime || currentSlotOccupied}
+                className={`group w-full inline-flex items-center justify-center gap-2 min-h-rf-touch px-5 py-3 rounded-rf-control text-sm font-semibold transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2 ${
+                  !hasAvailableSlots || !selectedTime || currentSlotOccupied
+                    ? 'bg-rf-surface-subtle text-rf-muted-foreground border border-rf-border cursor-not-allowed'
+                    : 'bg-rf-primary text-rf-primary-foreground hover:opacity-90 active:opacity-95 cursor-pointer'
+                }`}
+              >
+                <span>Confirmar reserva</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
+              </button>
+
+              {/* Inline Confirmation near form (immediately visible on mobile without page jump) */}
+              {confirmationMessage && (
+                <div
+                  role="status"
+                  className="p-3 rounded-rf-control bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900 flex items-start gap-2"
+                >
+                  <CheckCircle2
+                    className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{confirmationMessage}</span>
+                </div>
+              )}
+            </form>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-white/20 text-xs text-blue-100 font-medium flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#1660ff] shrink-0" />
-            <span>Al confirmar, la reserva aparece inmediatamente asignada en la agenda operativa.</span>
+          {/* Right Panel — Agenda del día (reusing CompactHeroAgenda Fluid Technology patterns) */}
+          <div className="lg:col-span-7 bg-rf-surface border border-rf-border rounded-rf-module p-5 sm:p-6 shadow-xs">
+            {/* Agenda Header */}
+            <div className="flex flex-wrap items-start justify-between gap-2.5 pb-3.5 mb-4 border-b border-rf-border">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-rf-control bg-rf-surface-subtle border border-rf-border flex items-center justify-center text-rf-primary shrink-0">
+                  <Calendar className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-rf-foreground leading-tight">
+                    Agenda del día
+                  </h3>
+                  <p className="text-xs text-rf-muted-foreground font-medium mt-0.5">
+                    {agendaList.length}{' '}
+                    {agendaList.length === 1
+                      ? 'cita agendada'
+                      : 'citas agendadas'}{' '}
+                    · {activeScenario.professionals.length} profesionales
+                  </p>
+                </div>
+              </div>
+
+              <span className="inline-flex items-center text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+                Vista ilustrativa
+              </span>
+            </div>
+
+            {/* Scrollable Semantic Agenda Region */}
+            <div
+              ref={agendaScrollRef}
+              tabIndex={0}
+              role="region"
+              aria-label="Listado de citas del día con desplazamiento vertical"
+              className="relative max-h-[430px] overflow-y-auto pr-1 rounded-rf-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
+            >
+              <ol className="space-y-2.5">
+                {agendaList.map((item) => {
+                  const { badgeClass, icon: StatusIcon } =
+                    STATUS_STYLES[item.status];
+                  const isHighlighted = item.id === highlightedId;
+
+                  return (
+                    <li
+                      key={item.id}
+                      data-booking-id={item.id}
+                      className={`p-3.5 rounded-rf-card border transition-colors duration-200 ${
+                        isHighlighted
+                          ? 'bg-emerald-50/70 border-rf-primary ring-1 ring-rf-primary/30'
+                          : 'bg-rf-surface-subtle/60 border-rf-border hover:bg-rf-surface-subtle'
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+                        {/* Primary Info: Time -> Service -> Client & Professional */}
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rf-primary bg-rf-surface border border-rf-border px-2 py-0.5 rounded-rf-control">
+                              <Clock
+                                className="w-3.5 h-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="tabular-nums">{item.time}</span>
+                            </span>
+
+                            {isHighlighted && (
+                              <span className="inline-flex items-center text-[11px] font-semibold text-rf-primary bg-rf-surface border border-rf-primary/30 px-2 py-0.5 rounded-full">
+                                Nueva cita
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-sm font-semibold text-rf-foreground leading-snug">
+                            {item.service}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-rf-muted-foreground">
+                            <span className="inline-flex items-center gap-1 text-rf-foreground font-medium">
+                              <User
+                                className="w-3.5 h-3.5 text-rf-muted-foreground shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{item.client}</span>
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              Atiende:{' '}
+                              <span className="font-medium text-rf-foreground">
+                                {item.professional}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Status Badge */}
+                        <div className="flex items-center sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-rf-border shrink-0">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full border ${badgeClass}`}
+                          >
+                            <StatusIcon
+                              className="w-3.5 h-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{item.status}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Block 4 — Transparent Illustrative Disclaimer */}
+      <p className="text-center text-xs sm:text-sm text-rf-foreground/75">
+        Demostración ilustrativa con datos ficticios. No realiza reservas reales.
+      </p>
     </div>
   );
 };
