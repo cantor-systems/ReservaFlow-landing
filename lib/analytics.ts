@@ -18,7 +18,10 @@ export type DemoCTASource =
   | 'header_mobile'
   | 'hero'
   | 'intermediate_cta'
-  | 'footer';
+  | 'footer'
+  | 'solution_peluqueria'
+  | 'solution_dental'
+  | 'solution_fisioterapia';
 
 export type HowItWorksLocation = 'hero';
 

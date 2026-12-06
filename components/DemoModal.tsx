@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import { X } from 'lucide-react';
 import { DemoForm } from './DemoForm';
 
 interface DemoModalProps {
@@ -90,7 +90,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-rf-surface-dark/70 font-rf-sans"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -99,35 +99,39 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose }) => {
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative w-full max-w-xl bg-white rounded-3xl border border-[#dee5f4] shadow-2xl overflow-hidden my-8 max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 focus:outline-hidden"
+        className="relative w-full max-w-xl bg-rf-surface rounded-rf-module border border-rf-border shadow-xl overflow-hidden my-6 max-h-[90vh] flex flex-col focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="bg-[#061250] text-white p-6 sm:p-7 relative shrink-0">
+        {/* Modal Header — Corporate Graphite */}
+        <div className="bg-rf-surface-dark text-rf-primary-foreground px-5 py-5 sm:px-6 sm:py-6 relative shrink-0 border-b border-white/10">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-white cursor-pointer"
+            className="absolute top-3.5 right-3.5 inline-flex items-center justify-center min-h-rf-touch min-w-rf-touch rounded-rf-control text-rf-surface-subtle hover:text-rf-primary-foreground hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-accent focus-visible:ring-offset-2 focus-visible:ring-offset-rf-surface-dark cursor-pointer"
             aria-label="Cerrar modal de demostración"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1660ff] bg-[#1660ff]/20 px-3 py-1 rounded-full w-fit mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Demostración de ReservaFlow</span>
-          </div>
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-rf-accent mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-rf-accent shrink-0" aria-hidden="true" />
+            <span>DEMOSTRACIÓN DE RESERVAFLOW</span>
+          </p>
 
-          <h2 id="demo-modal-title" className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          <h2
+            id="demo-modal-title"
+            className="text-xl sm:text-2xl font-bold text-rf-primary-foreground tracking-[-0.02em] pr-10 leading-snug"
+          >
             Solicitar demostración personalizada
           </h2>
-          <p className="text-xs sm:text-sm text-blue-100/80 mt-1 font-normal">
-            Completa tus datos y un especialista te mostrará el sistema adaptado a tu negocio.
+          <p className="text-xs sm:text-sm text-rf-surface-subtle/80 mt-1 leading-relaxed">
+            Completa tus datos y coordinaremos una sesión adaptada a tu negocio.
           </p>
         </div>
 
         {/* Modal Body with Form */}
-        <div className="p-6 sm:p-7 overflow-y-auto bg-[#f7f9ff]">
-          <DemoForm />
+        <div className="p-5 sm:p-6 overflow-y-auto bg-rf-surface-subtle">
+          <DemoForm isCompact />
         </div>
       </div>
     </div>

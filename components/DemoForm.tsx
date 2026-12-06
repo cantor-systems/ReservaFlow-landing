@@ -178,24 +178,29 @@ export const DemoForm: React.FC<DemoFormProps> = ({
   };
 
   return (
-    <div className={`bg-white rounded-2xl ${isCompact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} border border-[#dee5f4] shadow-sm`}>
+    <div
+      className={`bg-rf-surface rounded-rf-card ${
+        isCompact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'
+      } border border-rf-border font-rf-sans text-rf-foreground`}
+    >
       {successMessage ? (
-        <div className="text-center py-8 px-4 space-y-4 animate-in fade-in duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-            <CheckCircle2 className="w-10 h-10" />
+        <div className="text-center py-8 px-4 space-y-4">
+          <div className="w-14 h-14 rounded-rf-card bg-emerald-50 border border-emerald-200 text-emerald-700 mx-auto flex items-center justify-center">
+            <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
           </div>
-          <h3 className="text-xl font-extrabold text-[#061250]">
-            ¡Solicitud Recibida!
+          <h3 className="text-xl font-bold text-rf-foreground">
+            ¡Solicitud recibida!
           </h3>
-          <p className="text-sm text-[#172452] leading-relaxed max-w-md mx-auto bg-emerald-50 border border-emerald-200 p-4 rounded-xl font-medium">
+          <p className="text-sm text-rf-foreground leading-relaxed max-w-md mx-auto bg-emerald-50 border border-emerald-200 p-4 rounded-rf-control font-medium">
             {successMessage}
           </p>
           <button
+            type="button"
             onClick={() => {
               setSuccessMessage(null);
               formLoadTime.current = Date.now();
             }}
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#1660ff] hover:underline pt-2 cursor-pointer"
+            className="inline-flex items-center justify-center min-h-rf-touch px-3 text-sm font-semibold text-rf-primary hover:underline underline-offset-4 cursor-pointer rounded-rf-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
           >
             Enviar otra solicitud
           </button>
@@ -220,20 +225,23 @@ export const DemoForm: React.FC<DemoFormProps> = ({
           {errors.general && (
             <div
               role="alert"
-              className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2.5"
+              className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-rf-control text-xs font-medium flex items-center gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" aria-hidden="true" />
               <span>{errors.general}</span>
             </div>
           )}
 
           {/* Nombre completo */}
           <div>
-            <label htmlFor="nombre" className="block text-xs font-bold text-[#061250] mb-1">
-              Nombre completo <span className="text-rose-500">*</span>
+            <label htmlFor="nombre" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+              Nombre completo <span className="text-rose-600">*</span>
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User
+                className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 id="nombre"
@@ -245,13 +253,13 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 placeholder="Ej. Roberto Sánchez"
                 aria-invalid={!!errors.nombre}
                 aria-describedby={errors.nombre ? 'nombre-error' : undefined}
-                className={`w-full bg-[#f7f9ff] border ${
-                  errors.nombre ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                } rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all`}
+                className={`w-full min-h-rf-touch bg-rf-surface border ${
+                  errors.nombre ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                } rounded-rf-control pl-10 pr-3.5 py-2.5 text-sm text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors`}
               />
             </div>
             {errors.nombre && (
-              <p id="nombre-error" className="text-[11px] text-rose-600 font-medium mt-1">
+              <p id="nombre-error" className="text-xs text-rose-700 font-medium mt-1">
                 {errors.nombre}
               </p>
             )}
@@ -259,11 +267,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
           {/* Nombre del negocio */}
           <div>
-            <label htmlFor="nombreNegocio" className="block text-xs font-bold text-[#061250] mb-1">
-              Nombre del negocio <span className="text-rose-500">*</span>
+            <label htmlFor="nombreNegocio" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+              Nombre del negocio <span className="text-rose-600">*</span>
             </label>
             <div className="relative">
-              <Building2 className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Building2
+                className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 id="nombreNegocio"
@@ -272,16 +283,16 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 onChange={handleChange}
                 maxLength={120}
                 autoComplete="organization"
-                placeholder="Ej. Barbería El Impreso"
+                placeholder="Ej. Estudio Central"
                 aria-invalid={!!errors.nombreNegocio}
                 aria-describedby={errors.nombreNegocio ? 'nombreNegocio-error' : undefined}
-                className={`w-full bg-[#f7f9ff] border ${
-                  errors.nombreNegocio ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                } rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all`}
+                className={`w-full min-h-rf-touch bg-rf-surface border ${
+                  errors.nombreNegocio ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                } rounded-rf-control pl-10 pr-3.5 py-2.5 text-sm text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors`}
               />
             </div>
             {errors.nombreNegocio && (
-              <p id="nombreNegocio-error" className="text-[11px] text-rose-600 font-medium mt-1">
+              <p id="nombreNegocio-error" className="text-xs text-rose-700 font-medium mt-1">
                 {errors.nombreNegocio}
               </p>
             )}
@@ -291,11 +302,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tipo de negocio */}
             <div>
-              <label htmlFor="tipoNegocio" className="block text-xs font-bold text-[#061250] mb-1">
-                Tipo de negocio <span className="text-rose-500">*</span>
+              <label htmlFor="tipoNegocio" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+                Tipo de negocio <span className="text-rose-600">*</span>
               </label>
               <div className="relative">
-                <Store className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Store
+                  className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <select
                   id="tipoNegocio"
                   name="tipoNegocio"
@@ -303,21 +317,23 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                   onChange={handleChange}
                   aria-invalid={!!errors.tipoNegocio}
                   aria-describedby={errors.tipoNegocio ? 'tipoNegocio-error' : undefined}
-                  className={`w-full bg-[#f7f9ff] border ${
-                    errors.tipoNegocio ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                  } rounded-xl pl-10 pr-3 py-2.5 text-xs font-medium text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all cursor-pointer`}
+                  className={`w-full min-h-rf-touch bg-rf-surface border ${
+                    errors.tipoNegocio ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                  } rounded-rf-control pl-10 pr-3 py-2.5 text-sm text-rf-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors cursor-pointer`}
                 >
                   <option value="">Selecciona opción</option>
                   <option value="Barbería">Barbería</option>
                   <option value="Salón de belleza">Salón de belleza</option>
                   <option value="Centro de estética">Centro de estética</option>
+                  <option value="Consultorio dental">Consultorio dental</option>
+                  <option value="Clínica de fisioterapia">Clínica de fisioterapia</option>
                   <option value="Centro de masajes">Centro de masajes</option>
                   <option value="Estudio de Uñas / Spa">Estudio de Uñas / Spa</option>
                   <option value="Otro negocio de servicios">Otro negocio por citas</option>
                 </select>
               </div>
               {errors.tipoNegocio && (
-                <p id="tipoNegocio-error" className="text-[11px] text-rose-600 font-medium mt-1">
+                <p id="tipoNegocio-error" className="text-xs text-rose-700 font-medium mt-1">
                   {errors.tipoNegocio}
                 </p>
               )}
@@ -325,11 +341,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
             {/* Número de colaboradores */}
             <div>
-              <label htmlFor="numeroColaboradores" className="block text-xs font-bold text-[#061250] mb-1">
-                Colaboradores <span className="text-rose-500">*</span>
+              <label htmlFor="numeroColaboradores" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+                Colaboradores <span className="text-rose-600">*</span>
               </label>
               <div className="relative">
-                <Users className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Users
+                  className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <select
                   id="numeroColaboradores"
                   name="numeroColaboradores"
@@ -337,9 +356,9 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                   onChange={handleChange}
                   aria-invalid={!!errors.numeroColaboradores}
                   aria-describedby={errors.numeroColaboradores ? 'numeroColaboradores-error' : undefined}
-                  className={`w-full bg-[#f7f9ff] border ${
-                    errors.numeroColaboradores ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                  } rounded-xl pl-10 pr-3 py-2.5 text-xs font-medium text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all cursor-pointer`}
+                  className={`w-full min-h-rf-touch bg-rf-surface border ${
+                    errors.numeroColaboradores ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                  } rounded-rf-control pl-10 pr-3 py-2.5 text-sm text-rf-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors cursor-pointer`}
                 >
                   <option value="">Selecciona equipo</option>
                   <option value="1 - 2 colaboradores">1 - 2 colaboradores</option>
@@ -349,7 +368,7 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 </select>
               </div>
               {errors.numeroColaboradores && (
-                <p id="numeroColaboradores-error" className="text-[11px] text-rose-600 font-medium mt-1">
+                <p id="numeroColaboradores-error" className="text-xs text-rose-700 font-medium mt-1">
                   {errors.numeroColaboradores}
                 </p>
               )}
@@ -358,11 +377,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
           {/* WhatsApp o teléfono */}
           <div>
-            <label htmlFor="telefonoWhatsApp" className="block text-xs font-bold text-[#061250] mb-1">
-              WhatsApp o teléfono <span className="text-rose-500">*</span>
+            <label htmlFor="telefonoWhatsApp" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+              WhatsApp o teléfono <span className="text-rose-600">*</span>
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Phone
+                className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="tel"
                 id="telefonoWhatsApp"
@@ -374,13 +396,13 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 placeholder="Ej. +52 55 1234 5678"
                 aria-invalid={!!errors.telefonoWhatsApp}
                 aria-describedby={errors.telefonoWhatsApp ? 'telefonoWhatsApp-error' : undefined}
-                className={`w-full bg-[#f7f9ff] border ${
-                  errors.telefonoWhatsApp ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                } rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all`}
+                className={`w-full min-h-rf-touch bg-rf-surface border ${
+                  errors.telefonoWhatsApp ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                } rounded-rf-control pl-10 pr-3.5 py-2.5 text-sm text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors`}
               />
             </div>
             {errors.telefonoWhatsApp && (
-              <p id="telefonoWhatsApp-error" className="text-[11px] text-rose-600 font-medium mt-1">
+              <p id="telefonoWhatsApp-error" className="text-xs text-rose-700 font-medium mt-1">
                 {errors.telefonoWhatsApp}
               </p>
             )}
@@ -388,11 +410,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
           {/* Correo electrónico */}
           <div>
-            <label htmlFor="correo" className="block text-xs font-bold text-[#061250] mb-1">
-              Correo electrónico <span className="text-rose-500">*</span>
+            <label htmlFor="correo" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+              Correo electrónico <span className="text-rose-600">*</span>
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#657291] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Mail
+                className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
                 type="email"
                 id="correo"
@@ -404,13 +429,13 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 placeholder="contacto@tunegocio.com"
                 aria-invalid={!!errors.correo}
                 aria-describedby={errors.correo ? 'correo-error' : undefined}
-                className={`w-full bg-[#f7f9ff] border ${
-                  errors.correo ? 'border-rose-400 bg-rose-50/20' : 'border-[#dee5f4]'
-                } rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all`}
+                className={`w-full min-h-rf-touch bg-rf-surface border ${
+                  errors.correo ? 'border-rose-400 bg-rose-50/30' : 'border-rf-border'
+                } rounded-rf-control pl-10 pr-3.5 py-2.5 text-sm text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors`}
               />
             </div>
             {errors.correo && (
-              <p id="correo-error" className="text-[11px] text-rose-600 font-medium mt-1">
+              <p id="correo-error" className="text-xs text-rose-700 font-medium mt-1">
                 {errors.correo}
               </p>
             )}
@@ -418,11 +443,14 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
           {/* Mensaje opcional */}
           <div>
-            <label htmlFor="mensajeOpcional" className="block text-xs font-bold text-[#061250] mb-1">
-              Mensaje opcional <span className="text-xs text-[#657291] font-normal">(Opcional)</span>
+            <label htmlFor="mensajeOpcional" className="block text-xs font-semibold text-rf-foreground mb-1.5">
+              Mensaje opcional <span className="text-xs text-rf-muted-foreground font-normal">(Opcional)</span>
             </label>
             <div className="relative">
-              <MessageSquare className="w-4 h-4 text-[#657291] absolute left-3.5 top-3 pointer-events-none" />
+              <MessageSquare
+                className="w-4 h-4 text-rf-muted-foreground absolute left-3.5 top-3 pointer-events-none"
+                aria-hidden="true"
+              />
               <textarea
                 id="mensajeOpcional"
                 name="mensajeOpcional"
@@ -430,34 +458,34 @@ export const DemoForm: React.FC<DemoFormProps> = ({
                 value={formData.mensajeOpcional}
                 onChange={handleChange}
                 maxLength={1000}
-                placeholder="¿Tienes alguna pregunta específica sobre tu forma de trabajo actual?"
-                className="w-full bg-[#f7f9ff] border border-[#dee5f4] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#172452] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] transition-all resize-none"
+                placeholder="¿Tienes alguna pregunta específica sobre tu operación actual?"
+                className="w-full bg-rf-surface border border-rf-border rounded-rf-control pl-10 pr-3.5 py-2.5 text-sm text-rf-foreground placeholder:text-rf-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-1 transition-colors resize-none"
               />
             </div>
           </div>
 
           {/* Submit Button */}
-          <div className="pt-2">
+          <div className="pt-1">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[#1660ff] hover:bg-[#0c4edf] text-white font-bold text-sm py-3.5 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1660ff]"
+              className="w-full min-h-rf-touch bg-rf-primary hover:opacity-90 active:opacity-95 text-rf-primary-foreground font-semibold text-sm py-3 px-5 rounded-rf-control transition-opacity duration-150 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   <span>Enviando solicitud...</span>
                 </>
               ) : (
                 <>
                   <span>Solicitar demostración</span>
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4" aria-hidden="true" />
                 </>
               )}
             </button>
           </div>
 
-          <p className="text-[11px] text-[#657291] text-center pt-1">
+          <p className="text-xs text-rf-muted-foreground text-center pt-1 leading-relaxed">
             Respetamos tu privacidad. Tus datos se utilizan únicamente para coordinar la demostración.
           </p>
         </form>
