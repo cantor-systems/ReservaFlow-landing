@@ -1,98 +1,115 @@
 "use client";
 
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
+
+const FAQS = [
+  {
+    id: 'negocios',
+    question: '¿Para qué tipo de negocios está diseñado ReservaFlow?',
+    answer:
+      'Está orientado a negocios que trabajan mediante citas, como peluquerías, estéticas, barberías, consultorios dentales y clínicas de fisioterapia.',
+  },
+  {
+    id: 'conocimientos-tecnicos',
+    question: '¿Necesito conocimientos técnicos para utilizarlo?',
+    answer:
+      'ReservaFlow está diseñado para facilitar la organización cotidiana de negocios de servicios mediante una interfaz clara y organizada.',
+  },
+  {
+    id: 'que-organizar',
+    question: '¿Qué puedo organizar con ReservaFlow?',
+    answer:
+      'Puedes centralizar la organización de tus citas, clientes, colaboradores y servicios en una misma plataforma.',
+  },
+  {
+    id: 'conocer-antes',
+    question: '¿Puedo conocer la plataforma antes de contratar?',
+    answer:
+      'Sí. Puedes solicitar una demostración personalizada para conocer su funcionamiento y evaluar cómo puede adaptarse a tu negocio.',
+  },
+  {
+    id: 'como-comenzar',
+    question: '¿Cómo puedo comenzar a utilizar ReservaFlow?',
+    answer:
+      'Solicita una demostración para conocer la plataforma y las opciones disponibles para tu negocio.',
+  },
+] as const;
 
 export const FAQSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const faqs = [
-    {
-      question: '¿ReservaFlow funciona sólo para barberías?',
-      answer:
-        'No. Está diseñado para cualquier negocio por citas: salones de belleza, estética, spas, estudios de uñas y servicios profesionales.',
-    },
-    {
-      question: '¿Necesito conocimientos técnicos?',
-      answer:
-        'Para nada. La plataforma es intuitiva y fácil de usar. Puedes configurarla en pocos minutos desde teléfono, tablet o computadora.',
-    },
-    {
-      question: '¿Mis clientes podrán reservar en línea?',
-      answer:
-        'Sí. Dispones de un enlace directo para que tus clientes elijan servicio, colaborador, fecha y horario disponible según tus reglas.',
-    },
-    {
-      question: '¿Puedo ver el sistema antes de contratar?',
-      answer:
-        '¡Por supuesto! En la demostración guiada te mostramos en vivo cómo funciona la agenda y aclaramos todas tus preguntas.',
-    },
-  ];
-
   const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
+    setOpenIndex((prev) => (prev === index ? null : index));
   };
 
   return (
-    <section id="faq" className="py-14 md:py-18 bg-[#f7f9ff]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-xl mx-auto mb-12 space-y-3">
-          <span className="inline-block text-xs font-bold tracking-widest uppercase text-[#1660ff] bg-[#edf3ff] border border-[#dee5f4] px-3.5 py-1 rounded-full">
-            PREGUNTAS FRECUENTES
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#061250] tracking-tight">
-            Resolvemos tus dudas
-          </h2>
-          <p className="text-sm font-medium text-[#344054]">
-            Respuestas claras a las preguntas más comunes sobre la plataforma.
-          </p>
-        </div>
+    <section
+      id="faq"
+      className="py-12 sm:py-14 lg:py-16 bg-rf-surface font-rf-sans text-rf-foreground"
+    >
+      <div className="max-w-rf mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Editorial Header */}
+          <div className="lg:col-span-4 space-y-2.5 text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-rf-primary">
+              PREGUNTAS FRECUENTES
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] leading-tight text-rf-foreground">
+              Resolvemos tus dudas.
+            </h2>
+            <p className="text-sm sm:text-base text-rf-muted-foreground leading-relaxed">
+              Conoce un poco más sobre ReservaFlow antes de comenzar.
+            </p>
+          </div>
 
-        {/* Accordion List */}
-        <div className="space-y-4">
-          {faqs.map((faq, idx) => {
-            const isOpen = openIndex === idx;
-            const contentId = `faq-content-${idx}`;
-            const buttonId = `faq-button-${idx}`;
+          {/* Right Compact Editorial Accordion */}
+          <div className="lg:col-span-8 divide-y divide-rf-border border-y border-rf-border">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+              const contentId = `faq-content-${faq.id}`;
+              const buttonId = `faq-button-${faq.id}`;
 
-            return (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-[#dee5f4] overflow-hidden transition-all shadow-2xs"
-              >
-                <button
-                  id={buttonId}
-                  onClick={() => toggleFAQ(idx)}
-                  aria-expanded={isOpen}
-                  aria-controls={contentId}
-                  className="w-full px-6 py-5 flex items-center justify-between text-left gap-4 hover:bg-[#f7f9ff] transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#1660ff] cursor-pointer"
-                >
-                  <span className="text-base font-extrabold text-[#061250] flex items-center gap-3">
-                    <HelpCircle className="w-5 h-5 text-[#1660ff] shrink-0" />
-                    {faq.question}
-                  </span>
-                  <div className={`w-8 h-8 rounded-full bg-[#edf3ff] text-[#1660ff] flex items-center justify-center shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-[#1660ff] text-white' : ''}`}>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div
-                    id={contentId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className="px-6 pb-6 pt-2 text-sm text-[#344054] font-medium leading-relaxed border-t border-[#dee5f4]/60 animate-in fade-in duration-200"
+              return (
+                <div key={faq.id}>
+                  <button
+                    id={buttonId}
+                    type="button"
+                    onClick={() => toggleFAQ(idx)}
+                    aria-expanded={isOpen}
+                    aria-controls={contentId}
+                    className="w-full min-h-rf-touch py-4 sm:py-5 flex items-center justify-between text-left gap-4 hover:text-rf-primary transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2 rounded-rf-control"
                   >
-                    <p className="line-clamp-3">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                    <span className="text-sm sm:text-base font-semibold text-rf-foreground leading-snug">
+                      {faq.question}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="w-7 h-7 rounded-full border border-rf-border bg-rf-surface-subtle text-rf-primary flex items-center justify-center shrink-0"
+                    >
+                      {isOpen ? (
+                        <Minus className="w-4 h-4" strokeWidth={2} />
+                      ) : (
+                        <Plus className="w-4 h-4" strokeWidth={2} />
+                      )}
+                    </span>
+                  </button>
 
+                  {isOpen && (
+                    <div
+                      id={contentId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      className="pb-5 pr-10 text-sm sm:text-[15px] text-rf-muted-foreground leading-relaxed"
+                    >
+                      <p>{faq.answer}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
