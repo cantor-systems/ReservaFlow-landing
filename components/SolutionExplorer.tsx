@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { solutionLinks } from '@/lib/solution-links';
-import { trackSolutionExploreClick } from '@/lib/analytics';
+import { DemoCTASource, trackSolutionExploreClick } from '@/lib/analytics';
 import { useDemoModal } from './DemoModalContext';
 
 interface SolutionScenario {
@@ -14,6 +14,7 @@ interface SolutionScenario {
   readonly imageSrc: string;
   readonly imageAlt: string;
   readonly demoUrl?: string;
+  readonly modalSource?: DemoCTASource;
 }
 
 const SOLUTION_SCENARIOS: readonly SolutionScenario[] = [
@@ -25,6 +26,7 @@ const SOLUTION_SCENARIOS: readonly SolutionScenario[] = [
     imageSrc: '/images/solutions/reservaflow-solution-peluqueria.webp',
     imageAlt:
       'Estilista atendiendo a una clienta en una peluquería moderna y luminosa',
+    modalSource: 'solution_peluqueria',
   },
   {
     id: 'barberia',
@@ -44,6 +46,7 @@ const SOLUTION_SCENARIOS: readonly SolutionScenario[] = [
     imageSrc: '/images/solutions/reservaflow-solution-dental.webp',
     imageAlt:
       'Odontóloga conversando con una paciente en un consultorio dental ordenado',
+    modalSource: 'solution_dental',
   },
   {
     id: 'fisioterapia',
@@ -53,6 +56,7 @@ const SOLUTION_SCENARIOS: readonly SolutionScenario[] = [
     imageSrc: '/images/solutions/reservaflow-solution-fisioterapia.webp',
     imageAlt:
       'Fisioterapeuta guiando un ejercicio con banda elástica a una paciente en clínica',
+    modalSource: 'solution_fisioterapia',
   },
 ];
 
@@ -137,7 +141,9 @@ export const SolutionExplorer: React.FC = () => {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => openDemoModal('intermediate_cta')}
+                        onClick={() =>
+                          openDemoModal(scenario.modalSource ?? 'intermediate_cta')
+                        }
                         aria-label={`Solicitar demostración para ${scenario.title}`}
                         className="w-full inline-flex items-center justify-center gap-1.5 min-h-rf-touch px-4 py-2.5 rounded-rf-control bg-rf-surface text-rf-foreground border border-rf-border hover:border-rf-primary hover:text-rf-primary hover:bg-rf-surface-subtle text-sm font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2"
                       >

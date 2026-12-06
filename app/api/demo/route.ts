@@ -124,8 +124,8 @@ export async function POST(req: Request) {
           replyTo: cleanCorreo,
           subject: `Nueva solicitud de demostración: ${escapeHtml(cleanNombreNegocio)}`,
           html: `
-            <div style="font-family: Arial, sans-serif; color: #172452; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dee5f4; border-radius: 12px;">
-              <h2 style="color: #061250; border-bottom: 2px solid #1660ff; padding-bottom: 8px;">Nueva Solicitud de Demostración ReservaFlow</h2>
+            <div style="font-family: Inter, Arial, sans-serif; color: #14181C; background-color: #FFFFFF; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #DCE2EA; border-radius: 12px;">
+              <h2 style="color: #14181C; border-bottom: 2px solid #0D766E; padding-bottom: 10px; margin-top: 0;">Nueva Solicitud de Demostración ReservaFlow</h2>
               <p><strong>Nombre:</strong> ${escapeHtml(cleanNombre)}</p>
               <p><strong>Nombre del Negocio:</strong> ${escapeHtml(cleanNombreNegocio)}</p>
               <p><strong>Tipo de Negocio:</strong> ${escapeHtml(cleanTipoNegocio)}</p>
@@ -133,8 +133,8 @@ export async function POST(req: Request) {
               <p><strong>WhatsApp / Teléfono:</strong> ${escapeHtml(cleanTelefono)}</p>
               <p><strong>Correo Electrónico:</strong> ${escapeHtml(cleanCorreo)}</p>
               <p><strong>Mensaje Opcional:</strong> ${cleanMensaje ? escapeHtml(cleanMensaje) : '<em>Sin mensaje</em>'}</p>
-              <hr style="border: none; border-top: 1px solid #dee5f4; margin-top: 20px;" />
-              <p style="font-size: 12px; color: #657291;">Enviado de forma segura desde el formulario comercial de ReservaFlow</p>
+              <hr style="border: none; border-top: 1px solid #DCE2EA; margin-top: 20px;" />
+              <p style="font-size: 12px; color: #64748B;">Enviado de forma segura desde el formulario comercial de ReservaFlow</p>
             </div>
           `,
         },
@@ -144,22 +144,25 @@ export async function POST(req: Request) {
           replyTo: contactToEmail,
           subject: 'Recibimos tu solicitud de demostración de ReservaFlow',
           html: `
-            <div style="font-family: Arial, sans-serif; color: #172452; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #dee5f4; border-radius: 12px;">
-              <h2 style="color: #061250; border-bottom: 2px solid #1660ff; padding-bottom: 8px;">Recibimos tu solicitud</h2>
+            <div style="font-family: Inter, Arial, sans-serif; color: #14181C; background-color: #FFFFFF; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #DCE2EA; border-radius: 12px;">
+              <h2 style="color: #14181C; border-bottom: 2px solid #0D766E; padding-bottom: 10px; margin-top: 0;">Recibimos tu solicitud</h2>
               <p>Hola ${escapeHtml(cleanNombre)},</p>
               <p>Gracias por solicitar una demostración de ReservaFlow.</p>
               <p>Recibimos los datos de ${escapeHtml(cleanNombreNegocio)} y nos pondremos en contacto contigo para coordinar una sesión personalizada.</p>
               <p>Durante la demostración revisaremos cómo ReservaFlow puede ayudarte a organizar citas, clientes, servicios y colaboradores desde un solo lugar.</p>
               <br/>
-              <p>Equipo ReservaFlow<br/>
-              <a href="https://www.reservaflow.app" style="color: #1660ff; text-decoration: none;">www.reservaflow.app</a></p>
+              <p style="color: #14181C;">Equipo ReservaFlow<br/>
+              <a href="https://www.reservaflow.app" style="color: #0D766E; font-weight: 600; text-decoration: none;">www.reservaflow.app</a></p>
             </div>
           `,
         }
       ]);
 
       if (sendResult.error) {
-        console.error('[Resend Error] Failed to send email batch');
+        console.error('[Demo API] Email delivery failed', {
+          provider: 'resend',
+          statusCode: 'statusCode' in sendResult.error ? sendResult.error.statusCode : 'unknown',
+        });
         return NextResponse.json(
           {
             success: false,
@@ -191,7 +194,8 @@ export async function POST(req: Request) {
       { status: 200 }
     );
   } catch (err: unknown) {
-    console.error('[Demo API Exception] Error processing request:', err);
+    const errorType = err instanceof Error ? err.name : 'UnknownError';
+    console.error('[Demo API] Unexpected processing error', { errorType });
     return NextResponse.json(
       {
         success: false,
