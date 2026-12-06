@@ -82,7 +82,7 @@ export const CoreFeatures: React.FC = () => {
                   Consulta y organiza las citas de tu negocio desde un mismo lugar.
                 </p>
               </div>
-              <span className="text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+              <span className="text-[11px] font-medium text-[#475569] bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
                 Vista ilustrativa
               </span>
             </div>
@@ -190,7 +190,7 @@ export const CoreFeatures: React.FC = () => {
                   <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Equipo</span>
                 </div>
-                <span className="text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-medium text-[#475569] bg-rf-surface-subtle border border-rf-border px-2.5 py-0.5 rounded-full">
                   Vista ilustrativa
                 </span>
               </div>
@@ -242,7 +242,7 @@ export const CoreFeatures: React.FC = () => {
                   Mantén identificados los servicios que ofrece tu negocio.
                 </p>
               </div>
-              <span className="text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+              <span className="text-[11px] font-medium text-[#475569] bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
                 Vista ilustrativa
               </span>
             </div>

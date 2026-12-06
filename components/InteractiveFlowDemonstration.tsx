@@ -528,7 +528,7 @@ export const InteractiveFlowDemonstration: React.FC = () => {
                   Reserva del cliente
                 </h3>
               </div>
-              <span className="text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+              <span className="text-[11px] font-medium text-[#475569] bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
                 Paso 1
               </span>
             </div>
@@ -740,7 +740,7 @@ export const InteractiveFlowDemonstration: React.FC = () => {
                 </div>
               </div>
 
-              <span className="inline-flex items-center text-[11px] font-medium text-rf-muted-foreground bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
+              <span className="inline-flex items-center text-[11px] font-medium text-[#475569] bg-rf-surface-subtle border border-rf-border px-2.5 py-1 rounded-full shrink-0">
                 Vista ilustrativa
               </span>
             </div>
@@ -792,10 +792,10 @@ export const InteractiveFlowDemonstration: React.FC = () => {
                             {item.service}
                           </p>
 
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-rf-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#475569]">
                             <span className="inline-flex items-center gap-1 text-rf-foreground font-medium">
                               <User
-                                className="w-3.5 h-3.5 text-rf-muted-foreground shrink-0"
+                                className="w-3.5 h-3.5 text-[#475569] shrink-0"
                                 aria-hidden="true"
                               />
                               <span>{item.client}</span>
