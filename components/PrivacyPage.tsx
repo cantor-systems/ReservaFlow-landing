@@ -81,6 +81,91 @@ export const PrivacyPage: React.FC = () => {
                 Si tienes preguntas relativas al tratamiento de tus datos o deseas solicitar la actualización o eliminación de tus registros de contacto, escríbenos a <strong className="text-rf-foreground">contacto@reservaflow.app</strong>.
               </p>
             </section>
+
+            <section className="space-y-4 border-t border-rf-border pt-6">
+              <h2 className="text-lg font-semibold text-rf-foreground">
+                Cookies y tecnologías de análisis
+              </h2>
+              <p className="text-rf-muted-foreground">
+                En el sitio web de ReservaFlow utilizamos cookies y tecnologías similares para facilitar su funcionamiento, conocer la interacción de los visitantes y mejorar la experiencia de navegación.
+              </p>
+
+              <div className="space-y-2 pt-1">
+                <h3 className="text-base font-semibold text-rf-foreground">
+                  Tecnologías necesarias
+                </h3>
+                <p className="text-rf-muted-foreground">
+                  Utilizamos mecanismos de almacenamiento local necesarios para conservar determinadas preferencias del usuario y facilitar el funcionamiento del sitio web.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <h3 className="text-base font-semibold text-rf-foreground">
+                  Tecnologías de análisis opcionales
+                </h3>
+                <p className="text-rf-muted-foreground">
+                  Con tu autorización, utilizamos las siguientes herramientas:
+                </p>
+                <ul className="list-disc pl-5 text-rf-muted-foreground space-y-1.5">
+                  <li>
+                    <strong className="text-rf-foreground">Google Analytics 4:</strong> permite analizar las visitas, la navegación, las interacciones con el sitio y el rendimiento de nuestros canales de comunicación comercial.
+                  </li>
+                  <li>
+                    <strong className="text-rf-foreground">Microsoft Clarity:</strong> permite analizar patrones de navegación, interacciones, mapas de calor y grabaciones de sesiones con el propósito de identificar oportunidades de mejora en la experiencia de usuario.
+                  </li>
+                </ul>
+                <p className="text-rf-muted-foreground">
+                  Estas herramientas pueden procesar información técnica relacionada con el dispositivo, navegador, páginas visitadas, identificadores de sesión e interacciones con el sitio.
+                </p>
+                <p className="text-rf-muted-foreground">
+                  Implementamos medidas destinadas a evitar que los datos personales introducidos en nuestros formularios sean transmitidos a las herramientas de análisis, incluyendo mecanismos de enmascaramiento de información.
+                </p>
+                <p className="text-rf-muted-foreground">
+                  Las tecnologías analíticas opcionales se activan únicamente cuando otorgas tu consentimiento. Actualmente, no las utilizamos con fines de publicidad personalizada.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <h3 className="text-base font-semibold text-rf-foreground">
+                  Gestión de preferencias
+                </h3>
+                <p className="text-rf-muted-foreground">
+                  Puedes aceptar o rechazar las tecnologías analíticas opcionales y modificar o revocar tu consentimiento en cualquier momento mediante la opción «Preferencias de cookies», ubicada en el pie de página del sitio web.
+                </p>
+                <p className="text-rf-muted-foreground">
+                  El rechazo de estas tecnologías no impide navegar por el sitio ni solicitar una demostración de ReservaFlow.
+                </p>
+                <p className="text-rf-muted-foreground">
+                  Para conocer más sobre el tratamiento de información por parte de estos proveedores, puedes consultar sus respectivas políticas de privacidad:
+                </p>
+                <ul className="list-disc pl-5 text-rf-muted-foreground space-y-1.5">
+                  <li>
+                    Google:{' '}
+                    <a
+                      href="https://policies.google.com/privacy?hl=es"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Política de privacidad de Google (se abre en una nueva pestaña)"
+                      className="text-rf-primary font-medium underline underline-offset-4 hover:opacity-85 rounded-rf-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2 break-words"
+                    >
+                      https://policies.google.com/privacy?hl=es
+                    </a>
+                  </li>
+                  <li>
+                    Microsoft:{' '}
+                    <a
+                      href="https://privacy.microsoft.com/es-mx/privacystatement"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Declaración de privacidad de Microsoft (se abre en una nueva pestaña)"
+                      className="text-rf-primary font-medium underline underline-offset-4 hover:opacity-85 rounded-rf-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-focus focus-visible:ring-offset-2 break-words"
+                    >
+                      https://privacy.microsoft.com/es-mx/privacystatement
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </section>
           </div>
         </div>
       </div>

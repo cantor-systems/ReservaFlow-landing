@@ -11,6 +11,47 @@
 
 import { sendGAEvent } from '@next/third-parties/google';
 
+export const ANALYTICS_CONSENT_STORAGE_KEY = 'rf_analytics_consent_v1';
+export const OPEN_COOKIE_PREFERENCES_EVENT = 'rf:open-cookie-preferences';
+
+export type AnalyticsConsentStatus = 'granted' | 'denied';
+
+let inMemoryConsent: AnalyticsConsentStatus | null = null;
+
+export function setAnalyticsConsentState(
+  status: AnalyticsConsentStatus | null
+): void {
+  inMemoryConsent = status;
+  if (typeof window === 'undefined') return;
+  try {
+    if (status === null) {
+      window.localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, status);
+    }
+  } catch {
+    // Keep in-memory state when localStorage is restricted
+  }
+}
+
+export function getStoredAnalyticsConsent(): AnalyticsConsentStatus | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const value = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    if (value === 'granted' || value === 'denied') {
+      inMemoryConsent = value;
+      return value;
+    }
+  } catch {
+    return inMemoryConsent;
+  }
+  return inMemoryConsent;
+}
+
+export function hasAnalyticsConsent(): boolean {
+  return getStoredAnalyticsConsent() === 'granted';
+}
+
 // ─── Source / location union types ───────────────────────────────────────────
 
 export type DemoCTASource =
@@ -21,7 +62,8 @@ export type DemoCTASource =
   | 'footer'
   | 'solution_peluqueria'
   | 'solution_dental'
-  | 'solution_fisioterapia';
+  | 'solution_fisioterapia'
+  | 'demo_page';
 
 export type HowItWorksLocation = 'hero';
 
@@ -38,6 +80,7 @@ interface DemoFormOpenParams {
 }
 
 interface DemoFormSubmitSuccessParams {
+  source: DemoCTASource;
   /** Predefined select value — never free text entered by the user. */
   business_type: string;
   /** Predefined select value — never free text entered by the user. */
@@ -56,13 +99,18 @@ interface SolutionExploreClickParams {
 
 // ─── Typed event helpers ──────────────────────────────────────────────────────
 
+function emitGAEvent(eventName: string, params: object): void {
+  if (!hasAnalyticsConsent()) return;
+  sendGAEvent('event', eventName, params);
+}
+
 /**
  * Fired when the user clicks any "Solicitar demostración" button.
  * Centralised in DemoModalContext — do NOT call from individual CTA components.
  */
 export function trackDemoCTAClick(location: DemoCTASource): void {
   const params: DemoCTAClickParams = { location };
-  sendGAEvent('event', 'demo_cta_click', params);
+  emitGAEvent('demo_cta_click', params);
 }
 
 /**
@@ -71,25 +119,28 @@ export function trackDemoCTAClick(location: DemoCTASource): void {
  */
 export function trackDemoFormOpen(source: DemoCTASource): void {
   const params: DemoFormOpenParams = { source };
-  sendGAEvent('event', 'demo_form_open', params);
+  emitGAEvent('demo_form_open', params);
 }
 
 /**
  * Fired ONLY when the API returns { success: true } after a real fetch.
  * Must NOT be called for honeypot fake-success, validation failures, or errors.
  *
+ * @param source       - Commercial origin that initiated the demo flow.
  * @param businessType - The tipoNegocio select value (predefined option, not free text).
  * @param teamSize     - The numeroColaboradores select value (predefined option, not free text).
  */
 export function trackDemoFormSubmitSuccess(
+  source: DemoCTASource,
   businessType: string,
   teamSize: string
 ): void {
   const params: DemoFormSubmitSuccessParams = {
+    source,
     business_type: businessType,
     team_size: teamSize,
   };
-  sendGAEvent('event', 'demo_form_submit_success', params);
+  emitGAEvent('demo_form_submit_success', params);
 }
 
 /**
@@ -97,7 +148,7 @@ export function trackDemoFormSubmitSuccess(
  */
 export function trackHowItWorksClick(location: HowItWorksLocation): void {
   const params: HowItWorksClickParams = { location };
-  sendGAEvent('event', 'how_it_works_click', params);
+  emitGAEvent('how_it_works_click', params);
 }
 
 /**
@@ -115,5 +166,5 @@ export function trackSolutionExploreClick(
     solution_type: solutionType,
     destination,
   };
-  sendGAEvent('event', 'solution_explore_click', params);
+  emitGAEvent('solution_explore_click', params);
 }

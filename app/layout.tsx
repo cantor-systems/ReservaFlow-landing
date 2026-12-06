@@ -4,10 +4,22 @@ import './globals.css';
 import { DemoModalProvider } from '@/components/DemoModalContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { GoogleAnalytics } from '@next/third-parties/google';
-import Script from 'next/script';
+import { AnalyticsConsent } from '@/components/AnalyticsConsent';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+const GA_ID_PATTERN = /^G-[A-Z0-9]{6,16}$/;
+const CLARITY_ID_PATTERN = /^[a-z0-9]{6,20}$/i;
+
+function getValidatedGaId(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_GA_ID?.trim();
+  return value && GA_ID_PATTERN.test(value) ? value : undefined;
+}
+
+function getValidatedClarityId(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_CLARITY_ID?.trim();
+  return value && CLARITY_ID_PATTERN.test(value) ? value : undefined;
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.reservaflow.app'),
@@ -44,6 +56,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const gaId = getValidatedGaId();
+  const clarityId = getValidatedClarityId();
+
   return (
     <html lang="es" className={`${inter.variable}`}>
       <body className="min-h-screen bg-rf-background text-rf-foreground flex flex-col font-rf-sans">
@@ -52,17 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="grow">{children}</main>
           <Footer />
         </DemoModalProvider>
+        <AnalyticsConsent gaId={gaId} clarityId={clarityId} />
       </body>
-      <GoogleAnalytics gaId="G-V657L0JXGQ" />
-      <Script id="microsoft-clarity" strategy="afterInteractive">
-        {`
-          (function(c,l,a,r,i,t,y){
-              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-          })(window, document, "clarity", "script", "y3f8jgx9li");
-        `}
-      </Script>
     </html>
   );
 }

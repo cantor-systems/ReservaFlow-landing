@@ -97,7 +97,7 @@ export const DemoPage: React.FC = () => {
               </p>
             </div>
 
-            <DemoForm />
+            <DemoForm source="demo_page" />
           </div>
         </div>
       </div>

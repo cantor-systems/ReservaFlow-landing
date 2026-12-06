@@ -3,16 +3,18 @@
 import React, { useState, useRef } from 'react';
 import { DemoFormData, DemoFormErrors } from '@/types';
 import { Send, CheckCircle2, AlertCircle, Loader2, Building2, User, Phone, Mail, Users, MessageSquare, Store } from 'lucide-react';
-import { trackDemoFormSubmitSuccess } from '@/lib/analytics';
+import { DemoCTASource, trackDemoFormSubmitSuccess } from '@/lib/analytics';
 
 interface DemoFormProps {
   onSuccessCallback?: () => void;
   isCompact?: boolean;
+  source?: DemoCTASource;
 }
 
 export const DemoForm: React.FC<DemoFormProps> = ({
   onSuccessCallback,
   isCompact = false,
+  source = 'demo_page',
 }) => {
   const formLoadTime = useRef<number>(Date.now());
 
@@ -136,8 +138,8 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
       if (response.ok && data.success) {
         // Fire conversion event BEFORE resetting form state.
-        // tipoNegocio and numeroColaboradores are predefined select values — not free text.
-        trackDemoFormSubmitSuccess(formData.tipoNegocio, formData.numeroColaboradores);
+        // source, tipoNegocio, and numeroColaboradores are predefined values — not free text.
+        trackDemoFormSubmitSuccess(source, formData.tipoNegocio, formData.numeroColaboradores);
 
         setSuccessMessage(data.message);
         setFormData({
@@ -179,6 +181,7 @@ export const DemoForm: React.FC<DemoFormProps> = ({
 
   return (
     <div
+      data-clarity-mask="true"
       className={`bg-rf-surface rounded-rf-card ${
         isCompact ? 'p-4 sm:p-5' : 'p-5 sm:p-7'
       } border border-rf-border font-rf-sans text-rf-foreground`}

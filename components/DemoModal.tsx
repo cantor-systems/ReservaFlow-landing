@@ -3,13 +3,15 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { DemoForm } from './DemoForm';
+import { DemoCTASource } from '@/lib/analytics';
 
 interface DemoModalProps {
   isOpen: boolean;
+  source: DemoCTASource | null;
   onClose: () => void;
 }
 
-export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose }) => {
+export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, source, onClose }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -131,7 +133,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose }) => {
 
         {/* Modal Body with Form */}
         <div className="p-5 sm:p-6 overflow-y-auto bg-rf-surface-subtle">
-          <DemoForm isCompact />
+          <DemoForm key={source ?? 'modal'} isCompact source={source ?? 'hero'} />
         </div>
       </div>
     </div>
