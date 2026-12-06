@@ -4,6 +4,12 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useDemoModal } from './DemoModalContext';
+import { OPEN_COOKIE_PREFERENCES_EVENT } from '@/lib/analytics';
+
+const HAS_ANALYTICS_CONFIGURED = Boolean(
+  process.env.NEXT_PUBLIC_GA_ID?.trim() ||
+    process.env.NEXT_PUBLIC_CLARITY_ID?.trim()
+);
 
 const PRODUCT_LINKS = [
   { href: '/#beneficios', label: 'Beneficios' },
@@ -106,10 +112,23 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="mt-6 pt-4 border-t border-white/10">
+        <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs sm:text-sm text-rf-surface-subtle/75">
             © {new Date().getFullYear()} ReservaFlow. Todos los derechos reservados.
           </p>
+          {HAS_ANALYTICS_CONFIGURED && (
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent(OPEN_COOKIE_PREFERENCES_EVENT)
+                )
+              }
+              className="inline-flex items-center min-h-rf-touch text-xs sm:text-sm font-medium text-rf-surface-subtle/80 hover:text-rf-primary-foreground hover:underline underline-offset-4 decoration-rf-accent rounded-rf-control transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rf-accent focus-visible:ring-offset-2 focus-visible:ring-offset-rf-surface-dark"
+            >
+              Preferencias de cookies
+            </button>
+          )}
         </div>
       </div>
     </footer>
